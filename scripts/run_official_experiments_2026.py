@@ -2,11 +2,17 @@
 
 Configuração: ``dados/config_oficial_2026.json``. Todos os algoritmos partem
 da mesma solução gulosa (calculada uma vez) e têm o mesmo orçamento de
-avaliações; os do pyoptframe param por tempo (``segundos``), igual à
-duração mediana do ``sa2`` com 100 mil avaliações. Saída em ``dados/processados/experimento_oficial_2026/<rótulo>/``:
-``resultados.csv`` (uma linha por execução), ``execucoes.json`` (metadados e
-progresso) e ``resumo.md`` (medianas, distância aos pisos e Wilcoxon pareado
-exato contra o ``sa2``).
+avaliações. Os do pyoptframe param por tempo: o lote roda em duas passadas, e
+``segundos`` é a duração mediana do ``sa2`` na primeira passada, na mesma
+máquina e com o mesmo número de processos (``--segundos`` ou o valor da
+configuração servem de reserva quando o ``sa2`` não está no lote).
+
+``--cenario`` escolhe E3 (conjunto, padrão), E1 (CC antes de SI) ou E2 (SI
+antes de CC); ver ``src/solve/scenarios.py``. Saída em
+``dados/processados/experimento_oficial_2026/<rótulo>/``: ``resultados.csv``
+(uma linha por execução), ``execucoes.json`` (metadados e progresso) e
+``resumo.md`` (medianas, distância aos pisos e Wilcoxon pareado exato contra
+o ``sa2``).
 
 Exemplos:
 
@@ -18,8 +24,9 @@ Exemplos:
     python scripts/run_official_experiments_2026.py --sementes calibracao \\
         --segundos 60 --algoritmos sa_pyoptframe,ils_pyoptframe --rotulo verificacao_pyoptframe
 
-    # experimento completo nas sementes de avaliação
+    # experimento completo nas sementes de avaliação, um rótulo por cenário
     python scripts/run_official_experiments_2026.py --sementes avaliacao --rotulo e3_completo
+    python scripts/run_official_experiments_2026.py --sementes avaliacao --cenario E1 --rotulo e1_completo
 """
 
 from __future__ import annotations
@@ -40,6 +47,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.report_synthetic_presentation_2026 import fixed_curriculum_floor  # noqa: E402
 from src.solve.direct_objective import evaluate  # noqa: E402
 from src.solve.integrated import ALGORITHMS, greedy_improve, objective_key  # noqa: E402
+from src.solve.scenarios import SCENARIOS, curriculum_conflicts_by_course, run_scenario  # noqa: E402
 
 try:
     from src.solve.optframe_adapter import PYOPTFRAME_ALGORITHMS  # noqa: E402
@@ -50,15 +58,21 @@ ALGORITHMS = {**ALGORITHMS, **PYOPTFRAME_ALGORITHMS}
 CONFIG = ROOT / "dados" / "config_oficial_2026.json"
 OUTPUT = ROOT / "dados" / "processados" / "experimento_oficial_2026"
 SOFT_TERMS = ("dias_trabalhados", "janelas", "desperdicio_capacidade", "rodizio_semestre", "preferencia_priorizada")
+REFERENCE = "sa2"
 
 
-def row_from_result(algorithm: str, seed: int, result: dict, seconds: float, evaluations: int) -> dict:
+def row_from_result(algorithm: str, seed: int, result: dict, seconds: float, evaluations: int,
+                    scenario: str = "E3", h8_by_course: dict | None = None) -> dict:
     guidance = result.get("guidance") or {}
+    h8_by_course = h8_by_course or {}
     row = {
+        "cenario": scenario,
         "algoritmo": algorithm,
         "semente": seed,
         "hard": result["hard_violations"],
         "conflitos_curriculares": result["hard"].get("conflitos_curriculares"),
+        "h8_cc": h8_by_course.get("CC"),
+        "h8_si": h8_by_course.get("SI"),
         "conflitos_sala": result["hard"].get("conflitos_sala"),
         "conflitos_professor": result["hard"].get("conflitos_professor"),
         "deficit_carga_anual": guidance.get("deficit_carga_anual"),
@@ -71,13 +85,23 @@ def row_from_result(algorithm: str, seed: int, result: dict, seconds: float, eva
     return row
 
 
-def run_one(task: tuple[str, int, dict, dict]) -> tuple[dict, dict]:
-    algorithm, seed, settings, start = task
+def run_one(task: tuple[str, int, dict, dict, str, float]) -> tuple[dict, dict]:
+    algorithm, seed, settings, start, scenario, stage1_fraction = task
     began = time.time()
-    search = ALGORITHMS[algorithm](start, seed, settings)
+    search = run_scenario(ALGORITHMS[algorithm], start, seed, settings, scenario, stage1_fraction)
     seconds = time.time() - began
-    metadata = {key: value for key, value in search.metadata.items()}
-    return row_from_result(algorithm, seed, search.evaluation, seconds, metadata.get("evaluations", 0)), metadata
+    metadata = {"algorithm": algorithm, **search.metadata, "settings": settings}
+    row = row_from_result(algorithm, seed, search.evaluation, seconds, metadata.get("evaluations", 0),
+                          scenario, metadata.get("h8_por_curso"))
+    return row, metadata
+
+
+def time_budget(rows: list[dict], fallback: float | None, reference: str = REFERENCE) -> tuple[float | None, str]:
+    """Segundos dos algoritmos com parada por tempo: mediana do ``reference`` neste lote."""
+    seconds = [float(row["segundos"]) for row in rows if row["algoritmo"] == reference]
+    if seconds:
+        return statistics.median(seconds), f"mediana de {len(seconds)} execuções do {reference} neste lote"
+    return fallback, "valor de reserva (configuração ou --segundos)"
 
 
 def wilcoxon_exact(differences: list[float]) -> tuple[float, float]:
@@ -107,20 +131,24 @@ def wilcoxon_exact(differences: list[float]) -> tuple[float, float]:
     return w_plus, extreme / 2 ** n
 
 
-def summarize(rows: list[dict], floors: dict, baseline: dict, start: dict, reference: str = "sa2") -> str:
+def summarize(rows: list[dict], floors: dict, baseline: dict, start: dict, reference: str = REFERENCE) -> str:
     by_algorithm: dict[str, list[dict]] = {}
     for row in rows:
         by_algorithm.setdefault(row["algoritmo"], []).append(row)
+    # Colunas de H8 por curso só existem nos lotes gerados com cenários.
+    with_courses = all(row.get("h8_cc") not in (None, "") for row in rows)
     lines = [
-        "| Algoritmo | Execuções | Hard (mediana) | Acima do piso | Déficit H12 | Excesso H10 | Soft total (mediana) | Segundos |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Algoritmo | Execuções | Hard (mediana) | Acima do piso | " + ("H8 CC / SI | " if with_courses else "")
+        + "Déficit H12 | Excesso H10 | Soft total (mediana) | Avaliações | Segundos |",
+        "|---|---|---|---|" + ("---|" if with_courses else "") + "---|---|---|---|---|",
     ]
     for name, items in sorted(by_algorithm.items()):
         med = lambda key: statistics.median(float(item[key]) for item in items)
         lines.append(
             f"| {name} | {len(items)} | {med('hard'):g} | {med('hard') - floors['hard']:g} | "
-            f"{med('deficit_carga_anual'):g} (piso {floors['deficit_carga_anual']}) | {med('excesso_capacidade'):g} | "
-            f"{med('soft_total'):.3f} | {med('segundos'):.0f} |"
+            + (f"{med('h8_cc'):g} / {med('h8_si'):g} | " if with_courses else "")
+            + f"{med('deficit_carga_anual'):g} (piso {floors['deficit_carga_anual']}) | {med('excesso_capacidade'):g} | "
+            f"{med('soft_total'):.3f} | {med('avaliacoes'):.0f} | {med('segundos'):.0f} |"
         )
     lines += [
         "",
@@ -152,12 +180,31 @@ def summarize(rows: list[dict], floors: dict, baseline: dict, start: dict, refer
     return "\n".join(lines) + "\n"
 
 
+def run_batch(tasks: list[tuple], processes: int) -> tuple[list[dict], list[dict]]:
+    rows, runs = [], []
+    if not tasks:
+        return rows, runs
+    with ProcessPoolExecutor(max_workers=processes) as executor:
+        futures = [executor.submit(run_one, task) for task in tasks]
+        for future in as_completed(futures):
+            row, metadata = future.result()
+            rows.append(row)
+            runs.append(metadata)
+            print(f"{row['cenario']} {row['algoritmo']:>14}/{row['semente']:<5} hard={row['hard']} "
+                  f"h8=({row['h8_cc']},{row['h8_si']}) déficit={row['deficit_carga_anual']} "
+                  f"excesso={row['excesso_capacidade']} soft={row['soft_total']:.3f} "
+                  f"({row['avaliacoes']} aval., {row['segundos']:.0f}s)", flush=True)
+    return rows, runs
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sementes", choices=["calibracao", "avaliacao"], default="avaliacao")
     parser.add_argument("--algoritmos", help="Lista separada por vírgula (padrão: os do protocolo)")
+    parser.add_argument("--cenario", choices=sorted(SCENARIOS), default="E3")
     parser.add_argument("--avaliacoes", type=int, help="Sobrescreve o orçamento (verificações curtas)")
-    parser.add_argument("--segundos", type=float, help="Sobrescreve o tempo dos algoritmos do pyoptframe")
+    parser.add_argument("--segundos", type=float,
+                        help="Tempo de reserva dos algoritmos do pyoptframe quando o sa2 não está no lote")
     parser.add_argument("--rotulo", required=True)
     parser.add_argument("--processos", type=int, default=6)
     parser.add_argument("--resumir", action="store_true", help="Só refaz o resumo.md a partir do resultados.csv existente")
@@ -186,11 +233,12 @@ def main() -> None:
     settings_by_name = {**config.get("referencias", {}), **config["algoritmos"]}
     names = args.algoritmos.split(",") if args.algoritmos else list(config["algoritmos"])
     seeds = config["sementes"][args.sementes]
+    stage1_fraction = float((config.get("cenarios") or {}).get("fracao_etapa1", 0.5))
 
     baseline = evaluate(payload)
     start, greedy_metadata = greedy_improve(payload, max_candidates=int(config["maximo_candidatos_guloso"]))
     start_result = evaluate(start)
-    tasks = []
+    by_evaluations, by_time = [], []
     for name in names:
         settings = dict(settings_by_name[name])
         if name not in ALGORITHMS:
@@ -199,17 +247,21 @@ def main() -> None:
             settings["avaliacoes"] = args.avaliacoes
         if args.segundos and "segundos" in settings:
             settings["segundos"] = args.segundos
-        tasks += [(name, seed, settings, start) for seed in seeds]
+        group = by_time if "segundos" in settings and "avaliacoes" not in settings else by_evaluations
+        group += [(name, seed, settings, start, args.cenario, stage1_fraction) for seed in seeds]
 
-    rows, runs = [], []
-    with ProcessPoolExecutor(max_workers=args.processos) as executor:
-        futures = [executor.submit(run_one, task) for task in tasks]
-        for future in as_completed(futures):
-            row, metadata = future.result()
-            rows.append(row)
-            runs.append(metadata)
-            print(f"{row['algoritmo']:>4}/{row['semente']:<5} hard={row['hard']} déficit={row['deficit_carga_anual']} "
-                  f"excesso={row['excesso_capacidade']} soft={row['soft_total']:.3f} ({row['segundos']:.0f}s)", flush=True)
+    # Primeira passada: orçamento por avaliações. Segunda: parada por tempo, com
+    # a mediana do sa2 medida aqui (mesma máquina, mesmo número de processos).
+    rows, runs = run_batch(by_evaluations, args.processos)
+    seconds, seconds_source = time_budget(rows, args.segundos)
+    if by_time:
+        if seconds is None:
+            seconds = float(by_time[0][2]["segundos"])
+        print(f"Tempo dos algoritmos do pyoptframe: {seconds:.0f} s ({seconds_source})", flush=True)
+        by_time = [(name, seed, {**settings, "segundos": seconds}, *rest) for name, seed, settings, *rest in by_time]
+        more_rows, more_runs = run_batch(by_time, args.processos)
+        rows += more_rows
+        runs += more_runs
     rows.sort(key=lambda row: (row["algoritmo"], row["semente"]))
 
     out.mkdir(parents=True, exist_ok=True)
@@ -218,9 +270,13 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
     (out / "execucoes.json").write_text(json.dumps({
-        "config": config["id"], "sementes": args.sementes, "avaliacoes": args.avaliacoes,
-        "segundos": args.segundos,
-        "guloso": {"avaliacoes": greedy_metadata.get("evaluations"), "objetivo": list(objective_key(start_result))},
+        "config": config["id"], "cenario": args.cenario, "sementes": args.sementes, "avaliacoes": args.avaliacoes,
+        "segundos": {"valor": seconds, "origem": seconds_source} if by_time else None,
+        "processos": args.processos,
+        "pisos": floors,
+        "horario_real": {"objetivo": list(objective_key(baseline)), "h8_por_curso": curriculum_conflicts_by_course(payload)},
+        "guloso": {"avaliacoes": greedy_metadata.get("evaluations"), "objetivo": list(objective_key(start_result)),
+                   "h8_por_curso": curriculum_conflicts_by_course(start)},
         "execucoes": runs,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     summary = summarize(rows, floors, baseline, start_result)

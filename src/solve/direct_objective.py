@@ -22,6 +22,18 @@ def h10_is_soft(payload: dict) -> bool:
     return str(payload.get("h10_modo", "hard")).strip().lower() == "soft"
 
 
+def h8_active_courses(payload: dict) -> set[str] | None:
+    """Cursos cujos grupos curriculares contam em H8; ``None`` = todos.
+
+    ``h8_cursos_ativos`` (ex.: ``["CC"]``) é usado pelas etapas dos cenários
+    E1/E2, em que só a grade de um curso está ativa. Não faz parte da instância.
+    """
+    active = payload.get("h8_cursos_ativos")
+    if active is None:
+        return None
+    return {str(course).strip().upper() for course in active}
+
+
 def soft_total(soft: dict, normalization: dict | None = None) -> float:
     """Soma ponderada dos critérios soft.
 
@@ -117,6 +129,7 @@ def evaluate(payload: dict, min_rest_hours: int = 11) -> dict:
     preference_bonus = 0.0
     preference_observations = 0
     priorities = payload.get("prioridades_professores", {})
+    active_courses = h8_active_courses(payload)
 
     for item in classes:
         code = str(item.get("codigo", ""))
@@ -140,6 +153,8 @@ def evaluate(payload: dict, min_rest_hours: int = 11) -> dict:
         class_capacity = _number(item.get("capacidade_turma"))
         semester = str(item.get("semestre", ""))
         c_groups = groups_for_item(item)
+        if active_courses is not None:
+            c_groups = [g for g in c_groups if g.split("-", 1)[0] in active_courses]
 
         for meeting in item.get("encontros", []):
             day = str(meeting.get("dia", ""))
