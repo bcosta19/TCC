@@ -30,6 +30,12 @@ def validate_solution(source: dict, solution: dict) -> None:
         new = after[ident]
         if {k:v for k,v in old.items() if k not in mutable} != {k:v for k,v in new.items() if k not in mutable}:
             raise ValueError(f'{ident}: dados estaticos alterados')
+        if old.get('origem') != 'IC':
+            # Turmas externas sao plano de fundo fixo (podem nao ter professor
+            # nem sala do IC, como as referencias de H8): nada pode mudar.
+            if any(old.get(k) != new.get(k) for k in mutable):
+                raise ValueError(f'{ident}: turma externa alterada')
+            continue
         teachers = teachers_for_item(new)
         if not teachers or len(teachers) != len(set(teachers)):
             raise ValueError(f'{ident}: professor ausente ou duplicado')

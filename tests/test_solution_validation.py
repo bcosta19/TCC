@@ -35,6 +35,20 @@ class SolutionValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'fora do dominio'):
             validate_solution(source, solution)
 
+    def test_turma_externa_sem_professor_nem_sala_e_aceita_se_intocada(self):
+        source = toy_payload()
+        source['classes'].append({
+            'id': 'ext', 'semestre': '2026-1', 'codigo': 'GMA00001', 'curso': 'CC', 'origem': 'externa',
+            'grupos_curriculares': ['CC-P1'], 'professor': None, 'professores_alocados': [],
+            'professor_fixo': True, 'horario_fixo': True, 'sala_fixa': True,
+            'encontros': [{'dia': 'sexta', 'inicio': '08:00', 'fim': '10:00', 'sala': None}],
+        })
+        validate_solution(source, copy.deepcopy(source))
+        solution = copy.deepcopy(source)
+        solution['classes'][-1]['encontros'][0]['dia'] = 'quinta'
+        with self.assertRaisesRegex(ValueError, 'turma externa alterada'):
+            validate_solution(source, solution)
+
     def test_rejeita_remocao_de_turma_e_edicao_de_regra(self):
         source = toy_payload()
         for mutation in ('classes', 'min_obrigatorias_ano'):
