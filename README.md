@@ -11,24 +11,29 @@ atual.
 
 ## Estado atual
 
-- A modelagem matemática está em revisão, com restrições e pesos ainda
-  dependentes de validação do orientador.
-- A pipeline de 2026 extrai e audita os quadros de 2026/1 e 2026/2 e integra
-  as grades de CC e SI.
-- O recorte observado de 2026 contém 180 turmas físicas, 329 encontros, 61
-  docentes observados e 22 salas.
-- A instância de 2026 ainda não está liberada para experimentos: capacidades,
-  recursos, setores, habilitações e o universo da regra H12 precisam de
-  validação humana.
+- A instância oficial de 2026 está pronta para experimento: 217 turmas (107
+  com horário flexível, 177 com professor a escolher), 63 docentes, 22 salas
+  e 16 grupos curriculares. As hipóteses provisórias HP3–HP7 usadas na
+  montagem seguem documentadas e pendentes de validação do orientador.
+- O protocolo experimental está fixado em
+  `anotacoes/protocolo_experimental_2026_10_10.md` e
+  `dados/config_oficial_2026.json`: partida gulosa comum; `sa2`, ILS e VNS
+  com 100 mil avaliações; BasicSA e ILSLevels nativos do pyoptframe com
+  parada pelo tempo mediano do `sa2` no próprio lote; 10 sementes de
+  avaliação e Wilcoxon pareado exato.
+- Os cenários E1 (CC antes de SI), E2 (SI antes de CC) e E3 (conjunto) estão
+  implementados no executor oficial (`--cenario`), com o orçamento dividido
+  meio a meio entre as etapas dos cenários sequenciais.
 - Há busca integrada de professores, horários e salas, com guloso, SA, ILS e
-  VNS de referência em Python, além do adaptador BasicSA nativo do
-  [pyoptframe](https://github.com/optframe/pyoptframe-dev).
-- O piloto nativo usa o perfil sintético de 2026 e confere as soluções com
-  dois avaliadores e uma validação estrutural. O protocolo experimental final
-  e o controle da semente interna do motor nativo permanecem pendentes.
-- Os dez choques curriculares do perfil fixo envolvem turmas alternativas.
-  Há escolhas sem choque por grupo no recorte; isso não comprova atendimento
-  de todos os alunos nem elimina as violações segundo a regra H8 atual.
+  VNS de referência em Python, além do adaptador para os métodos nativos do
+  [pyoptframe](https://github.com/optframe/pyoptframe-dev) 5.1.0 (a semente
+  interna do motor não é configurável; BasicILS e os VNS nativos falham em
+  código nativo e ficaram fora do estudo).
+- Todos os algoritmos registram curvas de convergência; o gerador
+  `scripts/plot_convergence_2026.py` produz CSV e coordenadas pgfplots.
+- Resultados oficiais ficam em
+  `dados/processados/experimento_oficial_2026/<rótulo>/` (resultados.csv,
+  execucoes.json, resumo.md).
 
 Veja o [plano de execução](PLANO.md), as
 [diretrizes do orientador](anotacoes/orientacao.md) e as

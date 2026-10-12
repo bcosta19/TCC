@@ -39,6 +39,26 @@ Recomendação: tratar como **problema em estágios acoplados** no protótipo (h
 
 ## Fases
 
+### Atualização técnica — 12/10/2026
+
+- [x] Instância oficial de 2026 pronta para experimento (217 turmas, 63
+  docentes, 22 salas; pisos estruturais hard 4 e déficit H12 28), com
+  hipóteses provisórias HP3–HP7 documentadas e pendentes de validação.
+- [x] Protocolo final fixado (`anotacoes/protocolo_experimental_2026_10_10.md`
+  + `dados/config_oficial_2026.json`): guloso comum, `sa2`, ILS e VNS com 100
+  mil avaliações; BasicSA e ILSLevels nativos do pyoptframe com parada pelo
+  tempo mediano do `sa2` no próprio lote; 3 sementes de calibração + 10 de
+  avaliação; Wilcoxon pareado exato.
+- [x] Cenários E1, E2 e E3 implementados no executor
+  (`src/solve/scenarios.py`, `--cenario`): orçamento dividido meio a meio
+  entre as etapas, turmas compartilhadas como decisão física única.
+- [x] Curvas de convergência de todos os algoritmos, inclusive os nativos,
+  e gerador de coordenadas pgfplots (`scripts/plot_convergence_2026.py`).
+- [ ] Execução das sementes de avaliação nos três cenários e consolidação dos
+  resultados no texto.
+- [ ] Reescrita da monografia e do artigo sobre a instância oficial; montagem
+  da apresentação de defesa.
+
 ### Atualização técnica — 04/09/2026
 
 Os checklists abaixo preservam o planejamento original; itens amplos podem
@@ -96,7 +116,7 @@ o piloto técnico não encerra a fase de experimentos acadêmicos.
 - [ ] Protocolo: N execuções por configuração (seeds distintas), tempo limite fixo, comparação por critério e agregado.
 - [ ] Ajuste de parâmetros (grid simples; irace se der tempo).
 - [ ] **Baseline forte**: comparar a solução da metaheurística com a **grade real da UFF** nos mesmos critérios — argumento central do trabalho.
-- [ ] **Experimentos das grades (E1–E3)**: E1 (otimiza CC, congela, depois SI), E2 (simétrico), E3 (conjunto com pesos iguais; E3' com pesos ajustados) — medir o "custo de ir depois" e o efeito do tamanho da interseção CC∩SI (Seção 9 do modelo matemático).
+- [x] **Experimentos das grades (E1–E3)**: E1 (otimiza CC, congela, depois SI), E2 (simétrico), E3 (conjunto com pesos iguais) — implementados em `src/solve/scenarios.py` e no executor oficial (`--cenario`), com o orçamento dividido meio a meio entre as etapas; medir o "custo de ir depois" e o efeito do tamanho da interseção CC∩SI (Seção 9 do modelo matemático).
 - [ ] (Opcional, se houver tempo) modelo MIP em instância pequena para limite inferior/validação.
 
 ### Fase 5 — Escrita (escrever junto, fechar em outubro–novembro/2026)

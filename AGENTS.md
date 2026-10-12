@@ -45,6 +45,6 @@ As decisões finais e a autoria acadêmica permanecem com o aluno. Hipóteses pr
 
 **Restrições adicionais**: nenhum cookie de sessão (`uff_cookies.json`), senha ou dado pessoal é colado em prompts. Logs de sessão de IA (`anotacoes/contexto_sessao_*.md`) **não são versionados** — registre decisões em arquivos do projeto, não em logs. Veja a seção "Uso de inteligência artificial" do `README.md` para a versão pública desta política (que também vai para os agradecimentos da monografia).
 
-## Estado atual (ago/2026)
+## Estado atual (out/2026)
 
-Fase 1 (formalização): modelo matemático em `anotacoes/modelo_matematico.md` — UCTP *curriculum-based* + alocação de salas, sem critério de distância; ainda falta revisar hard×soft e pesos com o orientador. A pipeline inicial de dados e os protótipos de avaliação/solução estão em desenvolvimento. Pendências estão em `dados/PENDENCIAS.md`.
+Fase 4 (experimentos): a instância oficial de 2026 está pronta (ver `dados/config_oficial_2026.json` e `anotacoes/protocolo_experimental_2026_10_10.md`), com HP3–HP7 documentadas como provisórias. O executor oficial (`scripts/run_official_experiments_2026.py`) roda `sa2`, ILS e VNS próprios e BasicSA/ILSLevels nativos do pyoptframe nos cenários E1–E3; resultados em `dados/processados/experimento_oficial_2026/<rótulo>/`. Em seguida: consolidar monografia (`documento/`), artigo (`artigo/`) e apresentação.

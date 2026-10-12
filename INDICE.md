@@ -112,6 +112,8 @@ não uma tabela para preencher decisões.
 | Arquivo | Papel |
 |---|---|
 | [config_sintetica_2026_v1.json](dados/config_sintetica_2026_v1.json) | Hipóteses e parâmetros do benchmark sintético |
+| [config_oficial_2026.json](dados/config_oficial_2026.json) | Protocolo experimental oficial: algoritmos, orçamentos, sementes e cenários |
+| `dados/processados/instancia_oficial_2026.json` | Instância oficial pronta para experimento, montada das revisões + HP3–HP7 |
 | `dados/processados/instancia_2026_ic_observada.json` | Instância geral observada, gerada pela pipeline |
 | `dados/processados/instancia_2026_cc_si.json` | Instância do recorte CC/SI, com controles de prontidão |
 | `dados/processados/instancia_sintetica_2026_v1.json` | Perfil do recorte completado por proxies para testes |
@@ -134,6 +136,7 @@ observada e capacidade sintética não são capacidade física oficial.
 | Investigação inicial da opção 2 de H8 | [Análise de 05/09](anotacoes/investigacao_h8_opcao2_2026_09_05.md) | [Artefatos exploratórios](dados/processados/investigacao_h8_opcao2_2026/) |
 | Checagem implementada de H8, apenas recorte | [Relatório](dados/processados/h8_trajetorias_2026/recorte/relatorio.md) | [JSON com estados, pendências e trajetórias](dados/processados/h8_trajetorias_2026/recorte/resultado.json) |
 | Checagem implementada de H8, com complemento local | [Relatório](dados/processados/h8_trajetorias_2026/ampliado/relatorio.md) | [JSON com estados, pendências e trajetórias](dados/processados/h8_trajetorias_2026/ampliado/resultado.json) |
+| Protocolo experimental oficial | [Nota de 10–12/10](anotacoes/protocolo_experimental_2026_10_10.md) | Lotes em `dados/processados/experimento_oficial_2026/<rótulo>/` (resultados.csv, execucoes.json, resumo.md, curvas) |
 
 **Diferença entre os diagnósticos de H8:** `diagnostico_curricular_2026/`
 explica as sobreposições do contador atual; `investigacao_h8_opcao2_2026/`
@@ -149,6 +152,8 @@ Ela ainda não substitui H8 no score do solver.
 | Conferir prontidão institucional | [check_readiness_2026.py](scripts/check_readiness_2026.py) |
 | Gerar a instância oficial a partir das revisões | [build_official_instance_2026.py](scripts/build_official_instance_2026.py) |
 | Gerar o perfil sintético | [build_synthetic_instance_2026.py](scripts/build_synthetic_instance_2026.py) |
+| Executar o protocolo oficial (E1–E3, próprios + nativos) | [run_official_experiments_2026.py](scripts/run_official_experiments_2026.py) |
+| Gerar curvas de convergência (CSV e pgfplots) | [plot_convergence_2026.py](scripts/plot_convergence_2026.py) |
 | Executar SA/ILS/VNS de referência | [run_synthetic_experiments_2026.py](scripts/run_synthetic_experiments_2026.py) |
 | Executar o piloto SA nativo | [benchmark_optframe_sa_2026.py](scripts/benchmark_optframe_sa_2026.py) |
 | Explicar as sobreposições curriculares | [diagnose_curriculum_conflicts_2026.py](scripts/diagnose_curriculum_conflicts_2026.py) |
@@ -157,7 +162,8 @@ Ela ainda não substitui H8 no score do solver.
 | Avaliação de referência e leitura de JSON | [evaluator.py](src/eval/evaluator.py), [instance_io.py](src/eval/instance_io.py) |
 | Avaliação usada durante a busca | [direct_objective.py](src/solve/direct_objective.py) |
 | Construtivo, movimentos e buscas integradas | [integrated.py](src/solve/integrated.py) |
-| Ponte para o BasicSA do OptFrame | [optframe_adapter.py](src/solve/optframe_adapter.py) |
+| Cenários E1/E2 (etapas por curso, congelamento) | [scenarios.py](src/solve/scenarios.py) |
+| Ponte para os métodos nativos do OptFrame | [optframe_adapter.py](src/solve/optframe_adapter.py) |
 | Integridade estrutural das soluções | [validation.py](src/solve/validation.py) |
 | Lógica de H8 por trajetória | [trajectories.py](src/eval/trajectories.py) |
 | Testes | [tests/](tests/), em particular [test_trajectories.py](tests/test_trajectories.py) |
@@ -194,5 +200,5 @@ Os [protótipos de estudo](prototipos/) são exemplos separados do solver integr
 
 ---
 
-Atualizado em **05/09/2026**. Ao acrescentar uma nova família de tabelas ou um
+Atualizado em **12/10/2026**. Ao acrescentar uma nova família de tabelas ou um
 relatório que substitua o ponto de entrada anterior, atualize a seção correspondente.

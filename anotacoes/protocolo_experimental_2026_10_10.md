@@ -56,8 +56,8 @@ busca.
   bilateral exato por nível (hard, déficit, soft). Os resultados são relatados
   em relação aos pisos estruturais (hard 4, déficit 28; lidos da instância) e ao horário real
   (soft normalizado = 3).
-- Os cenários E1–E3 (CC antes de SI, SI antes de CC e conjunto) ainda
-  precisam ser ligados ao executor. A instância atual corresponde ao E3.
+- Os cenários E1–E3 (CC antes de SI, SI antes de CC e conjunto) foram ligados
+  ao executor em 12/10/2026; ver a seção "Cenários E1–E3" abaixo.
 
 ## Verificação inicial (sementes de calibração 11, 22, 33)
 
@@ -114,9 +114,11 @@ métodos nativos do pyoptframe 5.1.0, a única versão publicada. Código em
   100 iterações sem melhora por nível e nível máximo 3. O ILSLevels termina
   sozinho ao passar do nível máximo; enquanto houver tempo, é reiniciado a
   partir da melhor solução.
-- **Orçamento:** parada por tempo, 650 s, a duração mediana do `sa2` com 100
-  mil avaliações na verificação de 10/10. O número de avaliações feitas é
-  registrado.
+- **Orçamento:** parada por tempo. O valor de 650 s (duração mediana do `sa2`
+  com 100 mil avaliações na verificação de 10/10, em outra máquina) ficou como
+  reserva; desde 12/10 o executor roda em duas passadas e usa a **mediana do
+  `sa2` medida no próprio lote**, na mesma máquina e com o mesmo número de
+  processos. O número de avaliações feitas é registrado.
 - **Fora do estudo:** BasicILS, BasicVNS, RVNS e GVNS do pyoptframe 5.1.0
   encerram o processo com falha de segmentação no código nativo. O VNS fica só
   na implementação própria.
@@ -171,3 +173,53 @@ em `dados/processados/experimento_oficial_2026/verificacao_pyoptframe_sa_v2`.
 - No BasicSA o déficit só muda por movimentos que melhoram: não há fase que
   recoza o déficit, como a fase 1 do `sa2`. Isso pode explicar o déficit 29.
 - Esta é a configuração para as 10 sementes de avaliação.
+
+## Cenários E1–E3 e convergência — 12/10/2026
+
+Fechamento do protocolo antes das sementes de avaliação. Código:
+`src/solve/scenarios.py`, `scripts/run_official_experiments_2026.py` e
+`scripts/plot_convergence_2026.py`.
+
+- **Cenários** (`--cenario E1|E2|E3`, padrão E3): E1 otimiza primeiro o que é
+  exclusivo de CC (só os grupos curriculares de CC contam em H8 e as turmas
+  exclusivas de SI ficam congeladas), depois otimiza o restante com as duas
+  grades ativas e as decisões da etapa 1 congeladas; E2 é simétrico. As
+  turmas compartilhadas (`CC;SI`) são decisões físicas únicas, livres nas
+  duas etapas. O orçamento é dividido meio a meio entre as etapas
+  (`cenarios.fracao_etapa1 = 0,5`): 50 mil avaliações por etapa nos
+  algoritmos de referência e metade do tempo por etapa nos nativos.
+- **Tempo dos nativos:** cada lote roda em duas passadas — primeiro os
+  algoritmos com orçamento por avaliações, depois os do pyoptframe com
+  `segundos` = mediana das durações do `sa2` naquele lote. Assim o orçamento
+  por tempo é medido na mesma máquina, com a mesma carga e o mesmo número de
+  processos dos métodos de referência; o `execucoes.json` registra o valor e
+  a origem.
+- **Convergência:** todos os algoritmos (próprios e nativos) gravam
+  `progress`: o melhor-até-agora a cada 5 mil avaliações, com
+  `avaliacoes`, `score`, `hard_violations`, `deficit_carga_anual`,
+  `excesso_capacidade` e `soft_total`. Nos nativos o motor não expõe a
+  curva; o melhor-até-agora é acompanhado no avaliador, e as avaliações de
+  calibração/sondagem contam no eixo, como no `sa2`.
+- **Curvas:** `scripts/plot_convergence_2026.py --rotulo <lote>` escreve, na
+  pasta do lote, `convergencia_<metrica>.csv` (mediana entre sementes numa
+  grade de avaliações) e `convergencia_<metrica>.tex` (coordenadas prontas
+  para um `axis` do pgfplots).
+- **Validação de turmas externas:** as 38 turmas de referência externa da
+  instância não têm professor nem sala do IC por construção; a validação
+  passou a tratá-las como plano de fundo fixo (qualquer alteração é
+  rejeitada), em vez de exigir professor.
+- **Ambiente registrado:** cada `execucoes.json` passa a gravar CPU, memória,
+  SO, versões de Python e do pyoptframe, número de processos e o hash do
+  commit.
+- **Limpeza:** os formulários de inscrição assinados continuam fora do Git.
+
+### Execução das sementes de avaliação
+
+| Cenário | Rótulo | Algoritmos | Sementes |
+|---|---|---|---|
+| E3 | `e3_completo` | sa2, ils, vns, sa_pyoptframe, ils_pyoptframe | 101–1010 |
+| E1 | `e1_completo` | idem | 101–1010 |
+| E2 | `e2_completo` | idem | 101–1010 |
+
+Saídas em `dados/processados/experimento_oficial_2026/<rótulo>/`:
+`resultados.csv`, `execucoes.json`, `resumo.md` e as curvas de convergência.
