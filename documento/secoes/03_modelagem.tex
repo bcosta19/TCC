@@ -10,7 +10,7 @@ O problema é tratado como uma variante de CB-CTT. A formulação de referência
 
 O horizonte reúne os semestres ímpar e par porque a carga anual de obrigatórias e o rodízio relacionam decisões dos dois semestres. Restrições de conflito por horário são verificadas separadamente em cada semestre.
 
-O modelo considera as grades de CC e SI. Professores e salas são recursos compartilhados. Uma disciplina comum às duas grades pode corresponder a uma turma única compartilhada. \pendente{inserir o mapeamento definitivo das turmas compartilhadas entre CC e SI.}
+O modelo considera as grades de CC e SI. Professores e salas são recursos compartilhados. Uma disciplina comum às duas grades corresponde a uma turma única compartilhada, cursada por alunos dos dois cursos — na instância oficial de 2026 são 35 turmas dessa condição.
 
 As turmas são classificadas por dois eixos:
 \begin{enumerate}
@@ -26,7 +26,7 @@ O subconjunto $\mathcal{C}^{\mathrm{fix}}$ reúne turmas com horário dado, incl
 \begin{itemize}
     \item $\mathcal{C}$: turmas ofertadas no horizonte anual, indexadas por $c$;
     \item $\mathcal{P}$: professores do IC, indexados por $p$;
-    \item $\mathcal{P}^{\mathrm{H12}}\subseteq\mathcal{P}$: docentes sujeitos à carga anual H12; \pendente{definir a composição de $\mathcal{P}^{\mathrm{H12}}$;}
+    \item $\mathcal{P}^{\mathrm{H12}}\subseteq\mathcal{P}$: docentes sujeitos à carga anual H12 (na instância oficial, os docentes permanentes do IC);
     \item $\mathcal{R}$: salas consideradas, indexadas por $r$;
     \item $\mathcal{D}$: dias letivos da semana;
     \item $\mathcal{H}$: slots de horário, indexados por $h$;
@@ -58,7 +58,7 @@ Parâmetros principais:
     \item $\bar q_c$: padrão fixo de $c\in\mathcal{C}^{\mathrm{fix}}$;
     \item $\bar p_c$: professor exógeno de $c\in\mathcal{C}^{\mathrm{out}}$; não é variável do IC;
     \item $\operatorname{desc}_{\min}$: descanso mínimo entre jornadas;
-    \item $w_{\mathrm{pref}},w_{\mathrm{dias}},w_{\mathrm{jan}},w_{\mathrm{cap}},w_{\mathrm{rod}}\geq0$: pesos da função objetivo; \pendente{definir os valores dos pesos.}
+    \item $w_{\mathrm{pref}},w_{\mathrm{dias}},w_{\mathrm{jan}},w_{\mathrm{cap}},w_{\mathrm{rod}}\geq0$: pesos da função objetivo.
 \end{itemize}
 
 \subsection{Variáveis de decisão}
@@ -110,7 +110,7 @@ Para turmas externas, professor e horário são parâmetros. Essas turmas entram
 \end{equation}
 O professor das turmas externas é o parâmetro $\bar p_c$ e não participa de $x$.
 
-\paragraph{(H5) Domínio de setor.} Para uma turma do IC com horário variável, $\mathcal{Q}_c$ contém apenas os padrões compatíveis com os dias autorizados para seu setor. \pendente{preencher os domínios com os dias e habilitações definitivos dos setores.}
+\paragraph{(H5) Domínio de setor.} Para uma turma do IC com horário variável, $\mathcal{Q}_c$ contém apenas os padrões compatíveis com os dias autorizados para seu setor. Na instância oficial, esses dias vêm dos padrões observados para o setor em 2025, na mesma paridade de semestre.
 
 \paragraph{(H6) Ausência de choque de professor.}
 \begin{equation}
@@ -136,7 +136,7 @@ Cada $g$ contém somente turmas do mesmo semestre. Turmas externas com horário 
 \begin{equation}
     z_{c,m,r}=0\quad\text{se }\rho_{c,m}=1\text{ e }\ell_r=0.
 \end{equation}
-\pendente{definir se encontros sem exigência de laboratório podem ocupar laboratórios ou se essa utilização deve ser proibida ou penalizada.}
+A compatibilidade é tratada de forma estrita: encontros sem exigência de laboratório também não ocupam laboratórios, que são o recurso mais escasso do instituto.
 
 \paragraph{(H10) Capacidade.}
 \begin{equation}
@@ -155,7 +155,7 @@ Cada $g$ contém somente turmas do mesmo semestre. Turmas externas com horário 
     \sum_{c\in\mathcal{C}^{\mathrm{IC}}\cap\mathcal{C}^{\mathrm{obr}}}x_{c,p}\geq3,
     \qquad \forall p\in\mathcal{P}^{\mathrm{H12}}.
 \end{equation}
-A restrição utiliza o mínimo anual de três obrigatórias. \pendente{definir a composição de $\mathcal{P}^{\mathrm{H12}}$ e registrar a fonte e a unidade de contagem da regra.}
+A restrição utiliza o mínimo anual de três obrigatórias, vale apenas para os docentes permanentes do IC e é uma regra adotada no trabalho, sem fonte normativa institucional. Turmas com dois docentes contam integralmente para cada um. Na instância oficial, H10 e H12 são relaxadas para níveis lexicográficos da função objetivo, descritos na Seção~\ref{subsec:avaliacao_implementada}: como o quadro observado não cumpre H12 no recorte (33 dos 61 docentes ministraram menos de três obrigatórias no ano) e as capacidades são limites inferiores, preferiu-se medir o afastamento dessas metas a proibir soluções por causa delas.
 
 \paragraph{Observação sobre linearização.} As expressões H6, H7 e H11 usam produtos de variáveis binárias para apresentar a lógica de forma compacta. Caso a formulação seja convertida em um modelo linear inteiro, serão necessárias variáveis auxiliares e restrições de ligação. Essa linearização não faz parte do protótipo metaheurístico atual.
 
@@ -169,15 +169,29 @@ A função objetivo conceitual é:
 +w_{\mathrm{jan}}\Phi_{\mathrm{jan}}
 +w_{\mathrm{cap}}\Phi_{\mathrm{cap}}
 +w_{\mathrm{rod}}\Phi_{\mathrm{rod}}.
+\label{eq:objetivo_doc}
 \end{equation}
 
 Seus componentes são:
 \begin{itemize}
-    \item $\Phi_{\mathrm{pref}}=\sum_{c,p}\pi_p\operatorname{pref}_{p,c}x_{c,p}$: atendimento de preferências ponderado pela prioridade;
+    \item $\Phi_{\mathrm{pref}}=\sum_{c,p}\pi_p\operatorname{pref}_{p,c}x_{c,p}$: atendimento de preferências ponderado pela prioridade; na instância oficial $\pi_p=1$ para todos, pois a lista de prioridades da chefia não estava disponível;
     \item $\Phi_{\mathrm{dias}}$: número de combinações professor--semestre--dia com pelo menos uma aula;
     \item $\Phi_{\mathrm{jan}}$: quantidade de slots ociosos entre aulas do mesmo professor no mesmo dia;
     \item $\Phi_{\mathrm{cap}}=\sum_{c,m,r}z_{c,m,r}(\operatorname{cap}_r-n_c)$: desperdício de capacidade, quando H10 é satisfeita;
-    \item $\Phi_{\mathrm{rod}}$: repetição do professor na mesma disciplina entre os dois semestres do ano. Uma comparação com anos anteriores poderá ser acrescentada quando os dados e a regra de rodízio forem definidos.
+    \item $\Phi_{\mathrm{rod}}$: repetição do professor na mesma disciplina entre os dois semestres do ano.
 \end{itemize}
 
-Na configuração inicial de implementação, os critérios suaves são somados com peso unitário e as violações fortes recebem penalidade de $10^6$. \pendente{definir a classificação final de H8, H10, H11 e H12 e substituir os pesos de validação pelos valores usados nos experimentos.}
+\subsection{Avaliação implementada}
+\label{subsec:avaliacao_implementada}
+
+A implementação compara soluções pela chave lexicográfica
+\begin{equation}
+    \kappa(s)=\bigl(V_{\mathrm{hard}}(s),\ D_{\mathrm{H12}}(s),\ E_{\mathrm{cap}}(s),\ Z_1(s)\bigr),
+    \label{eq:chave_lex}
+\end{equation}
+em que $V_{\mathrm{hard}}$ soma as violações das restrições fortes (choques de professor e de sala, conflitos curriculares, recursos incompatíveis e descanso insuficiente), $D_{\mathrm{H12}}$ é o déficit de carga anual $\sum_p\max\{0,\,3-L_p(s)\}$, $E_{\mathrm{cap}}$ é o excesso total de alunos acima da capacidade e $Z_1$ é a função objetivo~\eqref{eq:objetivo_doc} com pesos unitários e cada termo normalizado pelo valor do quadro observado. Para a regra de aceitação do SA, que exige um escalar, usa-se a energia
+\begin{equation}
+    E(s)=10^9\,V_{\mathrm{hard}}(s)+10^6\,D_{\mathrm{H12}}(s)+10^3\,E_{\mathrm{cap}}(s)+Z_1(s),
+    \label{eq:energia_busca}
+\end{equation}
+compatível com a ordem de $\kappa$. As restrições estruturais H1 a H5 são garantidas pela representação e pelos domínios dos movimentos, conferidas por uma validação estrutural independente em toda solução retornada.

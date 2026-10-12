@@ -21,33 +21,40 @@ A cada passo, sorteia-se de maneira uniforme um tipo de movimento entre os dispo
 
 \subsubsection{Melhoria gulosa integrada}
 
-A busca parte da grade observada, e não de uma solução construída do zero. Uma passagem gulosa percorre as turmas uma vez. Para cada turma, testa até seis professores candidatos, ordenados pela preferência, até seis padrões de horário e até seis salas para cada encontro. Em cada decisão, adota-se o melhor candidato segundo a chave lexicográfica $\kappa$ da Equação~\eqref{eq:chave}, desde que ele melhore a solução corrente. A saída dessa passagem é a solução inicial comum a todas as meta-heurísticas.
+A busca parte da grade observada, e não de uma solução construída do zero. Uma passagem gulosa percorre as turmas uma vez. Para cada turma, testa até oito professores candidatos, ordenados pela preferência, até oito padrões de horário e até oito salas para cada encontro. Em cada decisão, adota-se o melhor candidato segundo a chave lexicográfica $\kappa$ da Equação~\eqref{eq:chave}, desde que ele melhore a solução corrente. A saída dessa passagem é a solução inicial comum a todas as meta-heurísticas.
 
 \subsubsection{Meta-heurísticas de referência}
 
-As três meta-heurísticas foram implementadas em Python sobre os mesmos movimentos e o mesmo avaliador. Todas recebem a mesma solução inicial e o mesmo orçamento, medido em número de avaliações, e retornam a melhor solução encontrada segundo $\kappa$.
+As três meta-heurísticas de referência foram implementadas em Python sobre os mesmos movimentos e o mesmo avaliador. Todas recebem a mesma solução inicial e o mesmo orçamento, medido em número de avaliações, e retornam a melhor solução encontrada segundo $\kappa$.
 
-O SA segue o Algoritmo~\ref{alg:sa}. A aceitação usa a regra da Equação~\eqref{eq:metropolis} sobre a energia $E$ definida na Seção~\ref{subsubsec:avaliacao}, e a temperatura decresce geometricamente, $T_{k+1}=\alpha T_k$. Como $E$ multiplica as violações fortes por $10^9$, pioras em restrições fortes são praticamente sempre rejeitadas. Pioras no déficit de H12 só têm probabilidade relevante de aceitação no início da busca, e pioras em critérios fracos são aceitas com mais frequência.
+O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:sa}). Um movimento é decidido pelo primeiro nível de $\kappa$ em que a solução muda: se melhora, é aceito; se piora em um nível recozido na fase corrente, é aceito com probabilidade $\exp(-\Delta/T)$, calculada na escala daquele nível; se piora em um nível não recozido, é rejeitado. Violações fortes e excesso de capacidade nunca pioram. A fase~1 (20\% do orçamento) recoze o déficit de H12, com o soft mantido na temperatura inicial da fase~2 para não degenerar em passeio aleatório; a fase~2 (80\%) recoze apenas o soft. No início de cada execução, 200 movimentos aleatórios calibram as temperaturas de cada nível recozido: $T_0$ aceita a piora mediana com probabilidade 50\% e $T_f$ com 1\%, com resfriamento geométrico entre elas ao longo da fase. As avaliações da calibração contam no orçamento.
 
 \begin{algorithm}[htbp]
   \DontPrintSemicolon
-  \KwIn{solução inicial $s_0$, semente, orçamento $N$, temperatura $T_0$ e fator $\alpha$}
+  \KwIn{solução inicial $s_0$, semente, orçamento $N$}
   \KwOut{melhor solução $s^*$ segundo a chave $\kappa$}
-  $s\gets s_0$; \quad $s^*\gets s_0$; \quad $T\gets T_0$\;
-  \While{o número de avaliações for menor que $N$}{
-    sortear um tipo de movimento disponível e um movimento $m$ desse tipo\;
-    aplicar $m$ a $s$, obtendo $s'$, e avaliar $s'$\;
-    $\Delta\gets E(s')-E(s)$\;
-    \eIf{$\Delta\leq 0$ \textbf{ou} $U(0,1)<\exp(-\Delta/T)$}{
-      $s\gets s'$\;
-      \lIf{$\kappa(s)<\kappa(s^*)$}{$s^*\gets s$}
-    }{
-      desfazer $m$\;
+  $s\gets s_0$; \quad $s^*\gets s_0$\;
+  calibrar $(T_0,T_f)$ dos níveis recozidos com movimentos aleatórios a partir de $s_0$\;
+  \ForEach{fase $\varphi\in\{1,2\}$}{
+    \While{o orçamento da fase $\varphi$ não estiver esgotado}{
+      sortear um tipo de movimento disponível e um movimento $m$ desse tipo\;
+      aplicar $m$ a $s$, obtendo $s'$, e avaliar $s'$\;
+      $\ell\gets$ primeiro nível de $\kappa$ em que $s'$ difere de $s$\;
+      \eIf{$s'$ não piora em $\ell$}{
+        $s\gets s'$\;
+        \lIf{$\kappa(s)<\kappa(s^*)$}{$s^*\gets s$}
+      }{
+        \eIf{$\ell$ é recozido na fase $\varphi$ \textbf{e} $U(0,1)<\exp(-\Delta_\ell/T_\ell)$}{
+          $s\gets s'$\;
+        }{
+          desfazer $m$\;
+        }
+      }
+      atualizar $T_\ell$ pelo resfriamento geométrico da fase\;
     }
-    $T\gets\alpha T$\;
   }
   \Return{$s^*$}\;
-  \caption{\textit{Simulated Annealing} de referência sobre as vizinhanças integradas}
+  \caption{\textit{Simulated Annealing} lexicográfico em duas fases}
   \label{alg:sa}
 \end{algorithm}
 
@@ -55,10 +62,12 @@ O ILS aplica à melhor solução uma perturbação de três movimentos aleatóri
 
 \subsubsection{Integração com o pyoptframe}
 
-A integração reaproveita a representação, o avaliador e os movimentos já descritos. Um adaptador registra no motor do pyoptframe a solução, o problema, o construtivo e a função de minimização, além de uma classe única de movimento e uma estrutura de vizinhança. A função de minimização retorna a energia $E$. O construtivo executa a mesma melhoria gulosa, de modo que o motor nativo parte da mesma solução inicial das implementações de referência. Cada movimento aplicado devolve o movimento reverso, como exige o framework.
+A integração reaproveita a representação, o avaliador e os movimentos já descritos. Um adaptador registra no motor do pyoptframe a solução, o problema, o construtivo e a função de minimização, além de uma classe única de movimento e uma estrutura de vizinhança. A função de minimização retorna a energia $E$ da Equação~\eqref{eq:energia}. Como o motor copia a solução a cada passo, o adaptador substitui a cópia profunda completa por uma cópia seletiva, que duplica apenas os campos alterados pelos movimentos; na instância oficial, o custo da cópia caiu de cerca de seis avaliações para menos de um décimo dela.
 
-A busca nativa usa o \textit{BasicSimulatedAnnealing} do OptFrame, com fator de resfriamento $\alpha=0{,}98$, 100 iterações por temperatura e temperatura inicial $T_0=10^8$, calibrada para a escala da energia. O critério de parada do motor é o tempo de execução. A semente controla o sorteio de movimentos feito em Python, mas o gerador de números aleatórios interno do motor não é configurado pelo adaptador. Assim, o fluxo é rastreável, mas a repetição exata de uma execução nativa não é garantida. \pendente{investigar o controle da semente interna do OptFrame e incluir ILS e VNS nativos, se houver tempo.}
+Dois métodos nativos entram no protocolo. O primeiro é o \textit{BasicSimulatedAnnealing}, com $T_0$ e $T_f$ calibrados no nível soft como no SA de referência — na escala de $E$, pioras nos níveis superiores são praticamente sempre rejeitadas. O resfriamento é planejado a partir da vazão medida por uma sondagem do próprio método (2\% do tempo, descartada), de modo que $T_f$ seja atingida em 75\% das avaliações previstas. O segundo é o \textit{ILSLevels}, com perturbação que aplica $\ell+2$ movimentos no nível $\ell$, descida aleatória de até 30 tentativas sem melhora, 100 iterações sem melhora por nível e nível máximo 3; enquanto houver tempo, o método é reiniciado a partir da melhor solução. Ambos param por tempo: a duração mediana do SA de referência medida no próprio lote de execução, na mesma máquina e com o mesmo número de processos, de modo que o orçamento por tempo seja comparável ao orçamento por avaliações dos demais. O número de avaliações realizadas é registrado.
+
+Os métodos \textit{BasicILS}, \textit{BasicVNS}, \textit{RVNS} e \textit{GVNS} da versão 5.1.0 encerram o processo com falha de segmentação no código nativo e ficaram fora do estudo. A semente controla o sorteio de movimentos feito em Python, mas o gerador de números aleatórios interno do motor não é configurado pelo adaptador. Assim, o fluxo é rastreável, mas a repetição exata de uma execução nativa não é garantida.
 
 \subsubsection{Verificação e rastreabilidade}
 
-Três mecanismos verificam as soluções retornadas. Primeiro, um avaliador de referência, baseado em tabelas, e um avaliador direto sobre o JSON, usado durante a busca, devem produzir os mesmos contadores e critérios. Segundo, uma validação estrutural detecta turmas perdidas ou duplicadas, encontros sem sala ou com sala desconhecida, alterações em dados estáticos e mudanças de professor ou horário fora dos domínios ou em turmas fixas. Terceiro, os executores rejeitam qualquer resultado pior que a solução inicial. Cada execução gera um manifesto com os parâmetros, as sementes e os \textit{hashes} da instância, da configuração e do código. A suíte de testes automatizados do projeto contém 94 testes, todos aprovados na versão usada neste texto.
+Três mecanismos verificam as soluções retornadas. Primeiro, um avaliador de referência, baseado em tabelas, e um avaliador direto sobre o JSON, usado durante a busca, devem produzir os mesmos contadores e critérios. Segundo, uma validação estrutural detecta turmas perdidas ou duplicadas, encontros sem sala ou com sala desconhecida, alterações em dados estáticos, mudanças de professor ou horário fora dos domínios ou em turmas fixas e qualquer alteração nas turmas externas, que funcionam como plano de fundo imutável. Terceiro, os executores rejeitam qualquer resultado pior que a solução inicial. Cada lote de execuções grava os parâmetros, as sementes, o orçamento efetivo, o ambiente (processador, memória, sistema operacional e versões de Python e do pyoptframe) e o \textit{hash} do \textit{commit} do código. Todos os algoritmos, inclusive os nativos, registram a melhor solução encontrada a cada cinco mil avaliações, o que permite reconstruir as curvas de convergência. A suíte de testes automatizados do projeto contém 166 testes, todos aprovados na versão usada neste texto.

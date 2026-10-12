@@ -25,7 +25,7 @@ Duas formulações recorrentes diferem pela origem dos conflitos discentes:
 
 A trilha 3 da ITC-2007 consolidou uma formulação de referência para CB-CTT \cite{digaspero2007itc}. Nela, uma solução atribui a cada aula um período e uma sala. Entre as restrições fortes estão indisponibilidades, conflitos de professor ou currículo e ocupação exclusiva de sala. A capacidade da sala, o número mínimo de dias, a compactação curricular e a estabilidade de sala aparecem como critérios suaves. Uma visão posterior da literatura de CB-CTT é apresentada por Bettinelli et al. \cite{bettinelli2015overview}.
 
-O presente trabalho usa o CB-CTT como referência, mas não o reproduz literalmente. Em particular, a atribuição do professor é uma decisão do modelo do IC/UFF, enquanto no benchmark da ITC-2007 o professor já pertence ao curso. Os grupos curriculares de CC e SI são construídos a partir das disciplinas que devem ser cursáveis em conjunto em cada período. \pendente{completar o mapeamento dos grupos curriculares e das turmas compartilhadas.}
+O presente trabalho usa o CB-CTT como referência, mas não o reproduz literalmente. Em particular, a atribuição do professor é uma decisão do modelo do IC/UFF, enquanto no benchmark da ITC-2007 o professor já pertence ao curso. Os grupos curriculares de CC e SI são construídos a partir das disciplinas que devem ser cursáveis em conjunto em cada período: na instância oficial são 16 grupos, correspondentes aos oito períodos de cada grade, e as turmas de disciplinas presentes nas duas grades são únicas e compartilhadas.
 
 \subsubsection{Complexidade Computacional}
 
@@ -68,6 +68,4 @@ A separação entre componentes permite alterar uma metaheurística ou uma vizin
 \subsection{Regras institucionais consideradas}
 \label{subsec:diretrizes_institucionais}
 
-A modelagem considera regras locais de carga anual mínima de obrigatórias, prioridade entre professores, horários associados a setores e descanso entre jornadas. Essas regras complementam as restrições usuais de timetabling e afetam tanto os domínios das variáveis quanto a avaliação das soluções.
-
-\pendente{inserir a referência normativa aplicável e definir formalmente: o universo de docentes da carga anual; a unidade de contagem da carga mínima; o critério de prioridade; e o intervalo mínimo de descanso.}
+A modelagem considera regras locais de carga anual mínima de obrigatórias, horários associados a setores e descanso entre jornadas. Essas regras complementam as restrições usuais de timetabling e afetam tanto os domínios das variáveis quanto a avaliação das soluções. Como não há fonte normativa institucional para a carga anual, ela é adotada como regra de trabalho: três turmas obrigatórias por ano para cada docente permanente do IC, contadas integralmente para cada docente em turmas cotutoriadas. O descanso mínimo entre jornadas é de 11 horas, e a prioridade entre professores, prevista nas diretrizes, ficou fora do escopo por indisponibilidade da lista ordenada.

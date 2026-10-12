@@ -1,88 +1,53 @@
 \section{Proposta de Solução e Implementação}
 \label{sec:proposta_solucao}
 
-A solução é organizada em componentes de representação, avaliação, vizinhança e busca. Os componentes possuem implementações iniciais em Python, usadas para verificar seu comportamento de forma isolada. \pendente{concluir o registro desses componentes no pyoptframe e atualizar esta seção com a arquitetura integrada.}
+A solução é organizada em componentes de representação, avaliação, vizinhança e busca, implementados em Python com integração ao \textit{pyoptframe} 5.1.0.
 
 \subsection{Representação e organização}
 \label{subsec:arquitetura}
 
-A instância é armazenada em JSON. Cada turma contém, entre outros campos, o professor atual, os encontros semanais, as salas, a classificação curricular e, quando disponíveis, os domínios de professores e horários. Durante a avaliação, esses dados são convertidos em tabelas de turmas e encontros.
+A instância e a solução são o mesmo documento JSON. Cada turma guarda o professor atribuído e a lista de encontros semanais, cada um com dia, início, término e sala; os dados estáticos (vagas, grupos curriculares, domínios de professores e de horários) ficam na mesma estrutura, mas não são alterados pela busca. Indicadores de horário fixo, professor fixo e sala fixa determinam quais decisões cada turma expõe às vizinhanças. Turmas de outros departamentos funcionam como plano de fundo imutável: participam das verificações curriculares, mas nenhum de seus campos pode ser alterado.
 
 O código está dividido principalmente em:
 \begin{itemize}
-    \item \texttt{src/eval/}: leitura da instância, inferência de recursos, tratamento de salas, preferências e avaliador de referência;
-    \item \texttt{src/solve/}: avaliador leve e implementações manuais de SA para salas, salas e horários, e professores.
+    \item \texttt{src/eval/}: leitura da instância, avaliador de referência e checagem de trajetórias curriculares;
+    \item \texttt{src/solve/}: avaliador direto sobre o JSON usado durante a busca (\texttt{direct\_objective.py}), construtivo guloso, movimentos e buscas integradas (\texttt{integrated.py}), cenários sequenciais E1/E2 (\texttt{scenarios.py}), validação estrutural (\texttt{validation.py}) e o adaptador do \textit{pyoptframe} (\texttt{optframe\_adapter.py});
+    \item \texttt{scripts/}: pipeline de dados, construção da instância oficial e o executor do protocolo experimental.
 \end{itemize}
-
-Horários marcados como fixos não pertencem à lista de turmas flexíveis do solver de horários. Os domínios usados na implementação inicial foram derivados do histórico de 2025. \pendente{substituir os domínios inferidos pelos dados definitivos de setores e habilitações.}
 
 \subsection{Avaliadores}
 \label{subsec:avaliador}
 
-O avaliador de referência, implementado em \texttt{src/eval/evaluator.py}, usa pandas e produz uma decomposição por critério. Ele contabiliza atualmente:
-\begin{itemize}
-    \item conflitos de sala, professor e grupo curricular;
-    \item capacidade insuficiente e incompatibilidade de laboratório;
-    \item descanso insuficiente e professores abaixo do mínimo H12;
-    \item dias trabalhados, janelas, desperdício de capacidade, rodízio e preferência ponderada.
-\end{itemize}
+O avaliador de referência, implementado em \texttt{src/eval/evaluator.py}, usa pandas e produz uma decomposição por critério. O avaliador usado durante a busca, em \texttt{src/solve/direct\_objective.py}, produz a mesma decomposição diretamente sobre o JSON, sem pandas; testes automatizados verificam a equivalência entre os dois para os casos cobertos. Nenhum dos dois realiza avaliação incremental: cada movimento provoca a reavaliação completa da solução, o que custa cerca de três milissegundos na instância oficial.
 
-As condições estruturais H1--H5 são tratadas principalmente pela construção da instância e pelos domínios dos movimentos. \pendente{adicionar contadores independentes para as condições estruturais ainda não cobertas, incluindo encontros sem sala em H3.}
+Ambos contabilizam os cinco contadores de violações fortes (choque de sala, choque de professor, conflito curricular, recurso incompatível e descanso insuficiente), o déficit de carga anual H12, o excesso de capacidade H10 e os cinco critérios suaves normalizados pelo quadro observado, na forma da chave $\kappa$ e da energia $E$ definidas na Seção~\ref{subsec:avaliacao_implementada}. As condições estruturais H1--H5 são garantidas pela construção da instância e pelos domínios dos movimentos, e uma validação estrutural independente confere cada solução retornada.
 
-Para reduzir o custo causado pelas operações de pandas durante a busca, \path{src/solve/direct_objective.py} implementa a mesma avaliação diretamente sobre o JSON. Esse avaliador é mais leve, mas ainda recalcula a solução completa a cada movimento; não se trata de uma avaliação delta. Testes automatizados verificam a equivalência entre os dois avaliadores para os casos cobertos.
-
-O score usado na configuração inicial é:
-\begin{equation}
-    F(s)=10^6\,V_{\mathrm{hard}}(s)+\sum_j\Phi_j(s),
-\end{equation}
-onde $V_{\mathrm{hard}}$ é a soma dos sete contadores fortes implementados e os critérios suaves disponíveis entram com peso unitário. Essa escala serve para testar a prioridade das violações fortes, mas não corresponde aos pesos finais da modelagem.
-
-\subsection{Movimentos implementados}
+\subsection{Movimentos e vizinhanças}
 \label{subsec:vizinhancas}
 
-Foram implementados três tipos de alteração:
+Três tipos de movimento cobrem as três decisões do modelo:
 \begin{enumerate}
-    \item \textbf{sala}: altera a sala de um encontro para outra candidata compatível com a capacidade disponível e a classificação de laboratório;
-    \item \textbf{horário}: substitui os encontros de uma turma flexível por outro padrão pertencente ao domínio histórico da turma;
-    \item \textbf{professor}: realoca uma turma para outro nome presente no domínio histórico de professores observado para seu setor.
+    \item \textbf{professor}: atribui a uma turma do IC outro professor do seu domínio de habilitados; aplica-se apenas a turmas com um único professor, sem professor fixo e com mais de um candidato;
+    \item \textbf{horário}: substitui o padrão de uma turma com horário variável por outro padrão do seu domínio, com o mesmo número de encontros;
+    \item \textbf{sala}: troca a sala de um encontro por outra sala compatível em capacidade e em exigência de laboratório.
 \end{enumerate}
 
-\pendente{implementar a troca simultânea de professores, a troca de salas entre turmas e a composição dos três tipos de decisão em uma mesma busca.}
+A cada passo, sorteia-se uniformemente um tipo de movimento entre os disponíveis e, em seguida, a turma, o encontro e o novo valor. Todo movimento devolve uma operação de desfazer que restaura exatamente o estado anterior, o que evita copiar a solução inteira a cada vizinho avaliado nas implementações de referência; a reversibilidade é verificada por testes automatizados para os três tipos.
 
-\subsection{Implementação inicial de Simulated Annealing}
+\subsection{Solução inicial e buscas de referência}
 \label{subsec:sa_solver}
 
-Os solvers atuais implementam o SA diretamente em Python. Eles partem da alocação histórica contida na instância, usam um número fixo de iterações e reduzem linearmente a temperatura:
-\begin{equation}
-    T(i)=\max\left\{1,T_0\left(1-\frac{i}{N}\right)\right\},
-\end{equation}
-onde $N$ é o total de iterações. O solver conjunto de salas e horários escolhe um movimento de horário com probabilidade $0{,}6$ e um movimento de sala com probabilidade $0{,}4$. O solver de professores executa apenas realocações individuais.
+A busca parte da grade observada melhorada por uma passagem gulosa: para cada turma, testam-se até oito professores candidatos, até oito padrões de horário e até oito salas por encontro, adotando-se o melhor candidato segundo $\kappa$ que melhore a solução corrente. Essa solução inicial é comum a todas as meta-heurísticas.
 
-O fluxo comum é apresentado no Algoritmo~\ref{alg:sa_atual}.
-
-\begin{algorithm}[H]
-\SetAlgoLined
-\KwIn{Instância $I$, temperatura $T_0$, iterações $N$ e semente}
-\KwOut{Melhor solução encontrada segundo $F$}
-$s\gets\text{cópia da alocação inicial de }I$\;
-$s^*\gets s$\;
-\For{$i\gets0$ \textbf{até} $N-1$}{
-    sortear um movimento permitido e aplicá-lo provisoriamente\;
-    $\Delta\gets F(s')-F(s)$\;
-    $T\gets\max\{1,T_0(1-i/N)\}$\;
-    \eIf{$\Delta\leq0$ \textbf{ou} $\operatorname{Random}(0,1)<\exp(-\Delta/T)$}{
-        $s\gets s'$ e atualizar $s^*$ se necessário\;
-    }{
-        desfazer o movimento\;
-    }
-}
-\Return{$s^*$}\;
-\caption{Estrutura da implementação inicial de SA}
-\label{alg:sa_atual}
-\end{algorithm}
-
-O algoritmo retorna a melhor solução segundo o score, que pode continuar inviável quando nenhuma solução viável é alcançada durante a execução.
+As buscas de referência em Python são três. A principal é o SA lexicográfico em duas fases (\texttt{sa2}), em que um movimento é decidido pelo primeiro nível de $\kappa$ que ele altera: melhoras são sempre aceitas, pioras só podem ser aceitas nos níveis recozidos na fase corrente, e violações fortes e excesso de capacidade nunca pioram. A fase~1 (20\% do orçamento) recoze o déficit de H12 e a fase~2 (80\%) recoze o soft. As temperaturas $T_0$ e $T_f$ de cada nível são calibradas por execução, a partir da piora mediana de 200 movimentos aleatórios. O ILS aplica à melhor solução uma perturbação de três movimentos seguida de descida aleatória de até 30 tentativas, e o VNS ordena as vizinhanças em professor, horário e sala, com agitação de $k+1$ movimentos na vizinhança $k$ seguida da mesma descida.
 
 \subsection{Integração com pyoptframe}
 
-A implementação no \textit{pyoptframe} utiliza um construtivo, um avaliador e as estruturas de vizinhança correspondentes como componentes registrados no motor do framework. \pendente{implementar a integração, indicar as classes e identificadores empregados e descrever a configuração de SA, ILS e/ou VNS efetivamente comparada.}
+O adaptador \texttt{optframe\_adapter.py} registra no motor do \textit{pyoptframe} a solução, o problema, o construtivo guloso, a função de minimização (que retorna a energia $E$) e uma vizinhança única que delega o sorteio aos movimentos integrados. Como o motor copia a solução a cada passo e a cópia profunda completa custava cerca de seis avaliações, o adaptador copia apenas os campos mutáveis da solução, reduzindo o custo da cópia para menos de um décimo de avaliação.
+
+Dois métodos nativos participam do protocolo: o \textit{BasicSimulatedAnnealing}, com $T_0$ e $T_f$ calibrados no nível soft e resfriamento planejado pela vazão medida numa sondagem do próprio método, e o \textit{ILSLevels}, com perturbação $\ell+2$, descida aleatória, 100 iterações sem melhora por nível e reinício pela melhor solução. Ambos param por tempo. Os métodos \textit{BasicILS}, \textit{BasicVNS}, \textit{RVNS} e \textit{GVNS} da versão 5.1.0 falham em código nativo e não puderam ser usados. A semente controla o sorteio em Python, mas o gerador interno do motor não é configurável, de modo que execuções nativas não são exatamente reproduzíveis.
+
+\subsection{Cenários sequenciais E1 e E2}
+\label{subsec:cenarios_impl}
+
+Para o estudo da ordem de planejamento das grades, \texttt{src/solve/scenarios.py} divide a busca em duas etapas. Na primeira, só os grupos curriculares do curso priorizado contam em H8 e as turmas exclusivas do outro curso ficam congeladas; na segunda, os dois conjuntos de grupos contam e só as decisões da etapa anterior permanecem congeladas. As turmas compartilhadas são livres nas duas etapas, pois pertencem fisicamente às duas grades. O orçamento da execução é dividido meio a meio entre as etapas, e as decisões transplantadas entre elas passam pela mesma validação estrutural das soluções finais.

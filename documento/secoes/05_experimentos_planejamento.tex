@@ -1,73 +1,49 @@
 \section{Experimentos Computacionais}
 \label{sec:experimentos}
 
-Esta seção apresenta as instâncias, o protocolo de execução, os cenários de comparação e os resultados computacionais.
+Esta seção apresenta a instância, o protocolo de execução, os cenários de comparação e os resultados computacionais.
 
-\subsection{Instâncias}
+\subsection{Instância}
 \label{subsec:instancias}
 
-\pendente{descrever as instâncias definitivas: origem, quantidade de turmas, professores, salas, encontros, grupos curriculares e parâmetros de cada uma.}
+Os experimentos usam a instância oficial de 2026, construída pela pipeline a partir dos quadros de horários de 2026/1 e 2026/2, das páginas públicas de oferta e das grades de CC e SI. Ela contém 217 turmas físicas, das quais 179 do IC e 38 de outros departamentos (turmas de referência de disciplinas obrigatórias externas, fixas, que participam apenas de H8), 392 encontros semanais, 63 docentes (58 no universo de H12) e 22 salas. Das turmas, 106 pertencem à grade de CC, 76 à de SI e 35 são compartilhadas.
 
-A pipeline produziu uma instância de validação a partir do quadro de horários de 2025. O arquivo \texttt{instancia\_2025\_cc\_si.json} contém 154 turmas, das quais 150 foram classificadas como turmas do IC, 58 nomes no universo inicial de professores e 20 salas. Essa instância foi usada para verificar a leitura dos dados e o comportamento dos componentes do solver.
+Os dados ausentes foram completados por hipóteses provisórias documentadas (HP3--HP7: capacidade das salas, exigência de laboratório, setores, habilitações e universo de H12), marcadas nas tabelas de revisão e pendentes de validação do orientador. Na instância oficial, H8 e H11 são fortes e H10 e H12 são níveis lexicográficos da função objetivo, na forma da Seção~\ref{subsec:avaliacao_implementada}.
 
-Na instância de validação, capacidades de sala e exigências de laboratório foram inferidas do histórico, as prioridades foram fixadas em $1{,}0$ e os domínios de professor e horário foram derivados dos setores observados em 2025. Esses parâmetros não devem ser confundidos com dados institucionais definitivos.
-
-\pendente{substituir capacidades, recursos, prioridades, setores, habilitações e universo de H12 pelos valores utilizados nos experimentos finais.}
-
-A configuração contém 148 turmas classificadas como obrigatórias. Se os 58 professores forem incluídos em $\mathcal{P}^{\mathrm{H12}}$, a restrição exigirá pelo menos $3\times58=174$ atribuições de obrigatórias. Esse universo, portanto, torna a instância de validação estruturalmente inviável para H12.
+Dois limites estruturais decorrem dos dados: quatro conflitos curriculares são inevitáveis (sobreposições entre turmas fixas dos dois lados) e o déficit de H12 tem piso 28, por emparelhamento máximo entre docentes e turmas obrigatórias. O quadro observado de 2026, avaliado pelos mesmos critérios, apresenta 15 violações fortes, déficit 48 e total soft normalizado 3{,}0, e serve de baseline.
 
 \subsection{Protocolo experimental}
 \label{subsec:protocolo}
 
-Para cada combinação de instância e algoritmo, serão realizadas execuções independentes com sementes distintas. As soluções serão comparadas pela quantidade de violações fortes, pelo valor da função objetivo e pela decomposição dos critérios suaves.
+Todas as buscas partem da mesma solução, produzida por uma passagem gulosa sobre a grade observada (até oito candidatos por decisão, ordenados pela preferência). A partida gulosa apresenta 5 violações fortes, déficit 28 e soft normalizado 2{,}264.
 
 \begin{itemize}
-    \item \textbf{Número de execuções:} \pendente{definir.}
-    \item \textbf{Critério de parada ou limite de tempo:} \pendente{definir.}
-    \item \textbf{Sementes:} \pendente{definir ou indicar o procedimento de geração.}
-    \item \textbf{Máquina e ambiente de execução:} \pendente{informar processador, memória, sistema, Python e versões das bibliotecas.}
-    \item \textbf{Parâmetros do SA:} \pendente{informar temperatura inicial, esquema de resfriamento e número de iterações.}
-    \item \textbf{Parâmetros de ILS/VNS:} \pendente{preencher para os métodos efetivamente utilizados.}
+    \item \textbf{Algoritmos:} SA lexicográfico em duas fases (\texttt{sa2}), ILS e VNS de referência em Python, e os métodos nativos \textit{BasicSimulatedAnnealing} e \textit{ILSLevels} do pyoptframe 5.1.0. Os métodos \textit{BasicILS}, \textit{BasicVNS}, \textit{RVNS} e \textit{GVNS} do pyoptframe encerram o processo com falha de segmentação no código nativo e ficaram fora do estudo.
+    \item \textbf{Número de execuções:} 10 sementes de avaliação (101 a 1010) por algoritmo e cenário, separadas das 3 sementes de calibração (11, 22, 33) usadas para fixar o protocolo.
+    \item \textbf{Orçamento:} 100 mil avaliações para as implementações de referência (cerca de seis minutos por execução). Os métodos nativos param por tempo: a mediana das durações do \texttt{sa2} medida no próprio lote, na mesma máquina e com o mesmo número de processos; o número de avaliações realizadas é registrado.
+    \item \textbf{Parâmetros do \texttt{sa2}:} fase 1 com 20\% do orçamento recozendo o déficit de H12; fase 2 recozendo apenas o soft; temperaturas calibradas por execução de modo que a piora mediana de movimentos aleatórios seja aceita com probabilidade 50\% no início e 1\% no fim da fase.
+    \item \textbf{Parâmetros de ILS/VNS:} perturbação de três movimentos e busca local de 30 tentativas (ILS); mesma busca local nas três vizinhanças ordenadas professor, horário e sala (VNS).
+    \item \textbf{Parâmetros dos métodos nativos:} $T_0$ e $T_f$ calibrados no nível soft como no \texttt{sa2}, resfriamento planejado pela vazão de uma sondagem do próprio motor (2\% do tempo), com $T_f$ prevista para 75\% das avaliações (SA); perturbação LPlus2, descida aleatória de 30 tentativas, 100 iterações sem melhora por nível, nível máximo 3 e reinício pela melhor solução (ILSLevels).
+    \item \textbf{Máquina e ambiente de execução:} AMD Ryzen 7 7735HS (16 núcleos lógicos), 6 GB de memória, Linux, Python 3.14.7 e pyoptframe 5.1.0, com seis processos em paralelo. Cada lote grava ambiente, parâmetros e \textit{hash} do \textit{commit} no \texttt{execucoes.json}.
+    \item \textbf{Análise:} comparação lexicográfica por semente e teste de Wilcoxon pareado bilateral exato por nível da chave. A semente controla a vizinhança em Python; o gerador interno do motor nativo não é configurável, portanto execuções nativas não são exatamente reproduzíveis.
 \end{itemize}
-
-O baseline histórico será construído a partir do quadro observado e avaliado pelos mesmos critérios aplicados às soluções geradas. \pendente{descrever a auditoria do baseline e o tratamento de salas ausentes, turmas paralelas e registros duplicados.}
 
 \subsection{Cenários de integração entre CC e SI}
 
-O acoplamento entre as grades será analisado em três cenários:
+O acoplamento entre as grades é analisado em três cenários:
 \begin{itemize}
-    \item \textbf{E1 (CC $\rightarrow$ SI)}: otimizar CC, congelar suas decisões e, em seguida, otimizar as decisões ainda livres de SI;
+    \item \textbf{E1 (CC $\rightarrow$ SI)}: otimizar primeiro as decisões livres vinculadas a CC, com só os grupos curriculares de CC ativos em H8 e as turmas exclusivas de SI congeladas; em seguida, otimizar o restante com as duas grades ativas e as decisões da primeira etapa congeladas;
     \item \textbf{E2 (SI $\rightarrow$ CC)}: executar a ordem inversa;
     \item \textbf{E3 (conjunto)}: otimizar simultaneamente as decisões de ambas as grades.
 \end{itemize}
 
-\pendente{definir o tratamento das turmas compartilhadas em E1 e E2 e as métricas usadas para medir o custo da ordem de planejamento.}
+As turmas compartilhadas (35 turmas $\mathrm{CC}\cap\mathrm{SI}$) são uma única decisão física, livre nas duas etapas dos cenários sequenciais. O orçamento é dividido meio a meio entre as etapas. A comparação entre E1 e E2 mede o custo de planejar uma grade depois da outra, e a comparação com E3 mede o custo da sequenciação em si; os conflitos curriculares são reportados também por curso.
 
-\subsection{Validação inicial da implementação}
+\subsection{Verificação do protocolo}
 \label{subsec:validacao_inicial}
 
-Antes do protocolo comparativo, foram realizadas execuções determinísticas com semente 2025 para verificar o efeito dos movimentos sobre o avaliador. Esses testes têm função de validação de software e não integram a comparação final entre algoritmos.
-
-\begin{table}[htbp]
-\centering
-\caption{Validação inicial na instância CC/SI 2025}
-\label{tab:resultados_preliminares}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrrr}
-\toprule
-\textbf{Configuração} & \textbf{Score} & \textbf{Hard} & \textbf{Sala} & \textbf{Curr.} & \textbf{H12} & \textbf{Janelas} & \textbf{Desp. cap.} \\
-\midrule
-Baseline extraído & 51.002.369 & 51 & 13 & 10 & 28 & 28 & 2.172 \\
-SA -- salas & 38.004.258 & 38 & 0 & 10 & 28 & 28 & 4.060 \\
-SA -- salas e horários & 29.004.412 & 29 & 0 & 1 & 28 & 80 & 4.144 \\
-SA -- professores & 35.002.435 & 35 & 13 & 10 & 12 & 59 & 2.172 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-O movimento de sala eliminou os conflitos de sala contabilizados na instância de validação sem alterar H12. O movimento de horário reduziu os conflitos curriculares de 10 para 1, mas aumentou janelas e desperdício estimado. O movimento de professor reduziu de 28 para 12 a quantidade de professores abaixo do mínimo, sem alcançar viabilidade para H12. Esses resultados confirmam quais parcelas do avaliador são afetadas por cada movimento, mas não estabelecem superioridade sobre o baseline.
+Antes das sementes de avaliação, o protocolo foi exercitado nas três sementes de calibração, com 100 mil avaliações. O \texttt{sa2} obteve a mediana (hard 4, déficit 28, soft 1{,}863), o VNS (4, 30, 1{,}941) e o ILS (4, 31, 2{,}045); todos os três alcançaram o piso de violações fortes e o SA de referência atingiu também o piso do déficit nas três sementes. Nas mesmas sementes, o SA nativo obteve soft mediano 1{,}807 com déficit 29 e o ILS nativo 1{,}992 com déficit 30. Com três sementes, nenhuma diferença de Wilcoxon pode ser significativa; a verificação serviu para fixar parâmetros e confirmar a instrumentação, não para comparar métodos.
 
 \subsection{Resultados comparativos}
 
-\pendente{inserir tabelas e gráficos das execuções finais, medidas agregadas, análise estatística, comparação com o baseline e análise dos cenários E1--E3.}
+\pendente{inserir tabelas e gráficos das execuções finais (E3, E1, E2), medidas agregadas, análise estatística, comparação com o baseline observado e curvas de convergência.}

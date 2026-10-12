@@ -93,7 +93,9 @@ As restrições de recursos e capacidade (H9 e H10) restringem as salas admissí
 \end{align}
 em que $\mathcal{V}$ é o conjunto de pares de \textit{slots} que violam o descanso mínimo. No protótipo, a compatibilidade de recursos é estrita: encontros sem exigência de laboratório também não ocupam laboratórios. As expressões H6, H7 e H11 contêm produtos de variáveis binárias apenas para apresentar a lógica de forma compacta; uma versão em programação linear inteira exigiria a linearização usual desses produtos.
 
-\pendente{confirmar com o orientador a classificação final de H8, H10 e H11 como restrições fortes ou fracas, a composição de $\mathcal{P}^{\mathrm{H12}}$ e a fonte do descanso mínimo; a implementação atual usa $\operatorname{desc}_{\min}=11$ horas.}
+Na instância oficial usada nos experimentos, H8 e H11 permanecem fortes, enquanto H10 e H12 são tratadas como níveis lexicográficos próprios da função objetivo (Seção~\ref{subsubsec:avaliacao}), e não como inviabilidade absoluta: a capacidade observada das salas e o universo de docentes sujeitos a H12 derivam de hipóteses provisórias, e preferiu-se registrar o quanto cada solução se afasta delas a proibir soluções por causa delas.
+
+\pendente{confirmar com o orientador a classificação final de H8, H10 e H11, a composição de $\mathcal{P}^{\mathrm{H12}}$ (hipótese provisória HP7) e a fonte do descanso mínimo; a implementação atual usa $\operatorname{desc}_{\min}=11$ horas.}
 
 \subsubsection{Função objetivo}
 
@@ -119,19 +121,24 @@ cujos termos são:
 \subsubsection{Avaliação implementada}
 \label{subsubsec:avaliacao}
 
-A implementação não usa pesos numéricos para as restrições fortes. Ela compara soluções por uma chave lexicográfica
+A implementação não usa pesos numéricos para as restrições fortes. Ela compara soluções por uma chave lexicográfica de quatro níveis
 \begin{equation}
-  \kappa(s)=\bigl(V_{\mathrm{hard}}(s),\ D_{\mathrm{H12}}(s),\ Z_1(s)\bigr),
+  \kappa(s)=\bigl(V_{\mathrm{hard}}(s),\ D_{\mathrm{H12}}(s),\ E_{\mathrm{cap}}(s),\ Z_1(s)\bigr),
   \label{eq:chave}
 \end{equation}
-em que $V_{\mathrm{hard}}$ soma sete contadores de violação (sala, professor, currículo, capacidade, recursos, descanso e docentes abaixo do mínimo anual) e $Z_1$ é a Equação~\eqref{eq:objetivo} com pesos unitários. O termo intermediário é o déficit de carga anual,
+em que $V_{\mathrm{hard}}$ soma cinco contadores de violação (choque de sala, choque de professor, conflito curricular, recurso incompatível e descanso insuficiente), $D_{\mathrm{H12}}$ e $E_{\mathrm{cap}}$ são os níveis relaxados de H12 e H10, e $Z_1$ é a Equação~\eqref{eq:objetivo} com pesos unitários. O segundo nível é o déficit de carga anual,
 \begin{equation}
   D_{\mathrm{H12}}(s)=\sum_{p\in\mathcal{P}^{\mathrm{H12}}}\max\{0,\ 3-L_p(s)\},
 \end{equation}
-em que $L_p(s)$ é o número de obrigatórias do IC atribuídas a $p$ no ano. Turmas com dois professores contribuem com crédito fracionado para cada um. O déficit orienta a busca melhor que a contagem binária de docentes abaixo do mínimo, porque também diferencia soluções que ainda violam H12.
+em que $L_p(s)$ é o número de obrigatórias do IC atribuídas a $p$ no ano. Turmas com dois professores contribuem integralmente para cada um deles, política adotada por não fazer sentido fracionar a obrigação de regência. O déficit orienta a busca melhor que a contagem binária de docentes abaixo do mínimo, porque também diferencia soluções que ainda violam H12. O terceiro nível, $E_{\mathrm{cap}}(s)$, é o excesso total de alunos acima da capacidade das salas, a medida contínua associada a H10.
 
-Os relatórios apresentam o \textit{score} $F(s)=10^6\,V_{\mathrm{hard}}(s)+Z_1(s)$. Para a regra de aceitação do SA, que exige um escalar, usa-se a energia $E(s)=10^9\,V_{\mathrm{hard}}(s)+10^6\,D_{\mathrm{H12}}(s)+Z_1(s)$, compatível com a ordem de $\kappa$. As restrições estruturais H1 a H5 são garantidas pela representação e pelos domínios dos movimentos, e uma validação estrutural independente as confere em toda solução retornada.
+Cada termo de $Z_1$ é normalizado pelo valor observado no quadro real de horários, de modo que o total do quadro praticado seja igual ao número de critérios e que uma unidade normalizada tenha significado comparável entre critérios. Para a regra de aceitação do SA, que exige um escalar, usa-se a energia
+\begin{equation}
+  E(s)=10^9\,V_{\mathrm{hard}}(s)+10^6\,D_{\mathrm{H12}}(s)+10^3\,E_{\mathrm{cap}}(s)+Z_1(s),
+  \label{eq:energia}
+\end{equation}
+compatível com a ordem de $\kappa$. As restrições estruturais H1 a H5 são garantidas pela representação e pelos domínios dos movimentos, e uma validação estrutural independente as confere em toda solução retornada.
 
 O contador de H8 merece uma observação. Ele conta sobreposições entre turmas de códigos distintos de um mesmo grupo e semestre, e ignora sobreposições entre seções de um mesmo código, que são alternativas entre si. Assim, duas seções alternativas de disciplinas diferentes que se sobrepõem contam como conflito, mesmo que o aluno possa escolher outra combinação de seções. As consequências dessa escolha são discutidas na Seção~\ref{subsubsec:h8}.
 
-\pendente{definir com o orientador os pesos $w_\bullet$ dos critérios fracos; os experimentos atuais usam pesos unitários provisórios.}
+\pendente{confirmar com o orientador os pesos $w_\bullet$ dos critérios fracos; os experimentos usam pesos unitários após a normalização pelo quadro observado, o que faz uma janela valer cerca de cinco dias trabalhados — o efeito é discutido nos resultados.}
