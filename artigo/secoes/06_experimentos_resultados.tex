@@ -18,7 +18,37 @@ A ordem de planejamento das grades é estudada em três cenários. No cenário E
 \subsection{Resultados e discussão}
 \label{subsec:resultados}
 
-\pendente{preencher as tabelas e a discussão com os resultados definitivos dos três cenários; abaixo permanece a interpretação estrutural de H8, que independe dos números.}
+\subsubsection{Cenário E3: otimização conjunta}
+
+A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3, em que as duas grades são otimizadas simultaneamente. A grade observada acumula 15 violações fortes (3 de sala e 12 curriculares), déficit de carga anual 48 e custo suave normalizado 3{,}000; a melhoria gulosa, em 3.186 avaliações, já chega a 5 violações fortes, déficit 33 e custo 2{,}264. Todos os métodos alcançam ou se aproximam do piso estrutural de 4 violações fortes --- quatro sobreposições entre turmas de horário fixo que nenhuma decisão do modelo remove --- e zeram as violações em CC; as quatro remanescentes ficam em SI.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E3: medianas das dez sementes de avaliação por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e3}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    Horário observado      & 15  & 48 & 0 & 3{,}000 & ---     & --- \\
+    Partida gulosa         & 5   & 33 & 0 & 2{,}264 & 3.186   & --- \\
+    \midrule
+    \texttt{ils}             & 4{,}5 & 30 & 0 & 2{,}232 & 100.000 & 524 \\
+    \texttt{ils\_pyoptframe} & 4     & 29 & 0 & 2{,}020 & 77.788  & 470 \\
+    \texttt{sa2}             & 4     & 28 & 0 & 2{,}126 & 100.000 & 470 \\
+    \texttt{sa\_pyoptframe}  & 4     & 28 & 0 & 1{,}898 & 60.152  & 470 \\
+    \texttt{vns}             & 4     & 30 & 0 & 1{,}939 & 100.000 & 579 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Os pisos estruturais são 4 violações fortes e déficit 28. O \texttt{sa2} atinge os dois pisos em todas as sementes, e o \texttt{sa\_pyoptframe} repete o feito no nível hard, com déficit 28 em oito das dez execuções --- com cerca de 60 mil avaliações, 40\% a menos que as de referência no mesmo tempo. Na comparação pareada por semente contra o \texttt{sa2}, o \texttt{sa\_pyoptframe} vence o nível suave com significância ($p=0{,}010$, Wilcoxon exato), e o mesmo faz o \texttt{vns} ($p=0{,}004$); já \texttt{ils} ($p=0{,}002$), \texttt{vns} ($p=0{,}004$) e \texttt{ils\_pyoptframe} ($p=0{,}002$) ficam significativamente atrás no déficit de carga anual, nível que decide a maioria dos confrontos lexicográficos, e o \texttt{ils} fica atrás também no suave ($p=0{,}014$).
+
+Duas leituras emergem do cenário. A primeira é o domínio dos métodos de recozimento: \texttt{sa2} e \texttt{sa\_pyoptframe} são os únicos a atingir o piso do déficit de carga anual com consistência, o que sugere que a aceitação de pioras controlada é decisiva para redistribuir obrigatórias entre os docentes --- movimento que exige sequências de trocas transitórias de custo maior. A segunda é que a segunda fase do \texttt{sa2}, que reacende o déficit depois do resfriamento no nível suave, cumpre o papel previsto: sem ela, o próprio \texttt{sa\_pyoptframe}, com a mesma energia, encerra duas execuções acima do piso de H12. Nas curvas de convergência, os dois SA se separam dos demais já no primeiro terço do orçamento e seguem melhorando até o fim.
+
+\pendente{inserir a figura de convergência do nível suave (coordenadas em \texttt{convergencia\_soft\_total.tex}) e os cenários E1/E2 quando as execuções terminarem.}
 
 \subsubsection{Conflitos curriculares e a interpretação de H8}
 \label{subsubsec:h8}

@@ -15,12 +15,12 @@ Dois limites estruturais decorrem dos dados: quatro conflitos curriculares são 
 \subsection{Protocolo experimental}
 \label{subsec:protocolo}
 
-Todas as buscas partem da mesma solução, produzida por uma passagem gulosa sobre a grade observada (até oito candidatos por decisão, ordenados pela preferência). A partida gulosa apresenta 5 violações fortes, déficit 28 e soft normalizado 2{,}264.
+Todas as buscas partem da mesma solução, produzida por uma passagem gulosa sobre a grade observada (até oito candidatos por decisão, ordenados pela preferência). A partida gulosa apresenta 5 violações fortes, déficit 33 e soft normalizado 2{,}264.
 
 \begin{itemize}
     \item \textbf{Algoritmos:} SA lexicográfico em duas fases (\texttt{sa2}), ILS e VNS de referência em Python, e os métodos nativos \textit{BasicSimulatedAnnealing} e \textit{ILSLevels} do pyoptframe 5.1.0. Os métodos \textit{BasicILS}, \textit{BasicVNS}, \textit{RVNS} e \textit{GVNS} do pyoptframe encerram o processo com falha de segmentação no código nativo e ficaram fora do estudo.
     \item \textbf{Número de execuções:} 10 sementes de avaliação (101 a 1010) por algoritmo e cenário, separadas das 3 sementes de calibração (11, 22, 33) usadas para fixar o protocolo.
-    \item \textbf{Orçamento:} 100 mil avaliações para as implementações de referência (cerca de seis minutos por execução). Os métodos nativos param por tempo: a mediana das durações do \texttt{sa2} medida no próprio lote, na mesma máquina e com o mesmo número de processos; o número de avaliações realizadas é registrado.
+    \item \textbf{Orçamento:} 100 mil avaliações para as implementações de referência (cerca de oito a dez minutos por execução, com seis processos). Os métodos nativos param por tempo: a mediana das durações do \texttt{sa2} medida no próprio lote, na mesma máquina e com o mesmo número de processos; o número de avaliações realizadas é registrado.
     \item \textbf{Parâmetros do \texttt{sa2}:} fase 1 com 20\% do orçamento recozendo o déficit de H12; fase 2 recozendo apenas o soft; temperaturas calibradas por execução de modo que a piora mediana de movimentos aleatórios seja aceita com probabilidade 50\% no início e 1\% no fim da fase.
     \item \textbf{Parâmetros de ILS/VNS:} perturbação de três movimentos e busca local de 30 tentativas (ILS); mesma busca local nas três vizinhanças ordenadas professor, horário e sala (VNS).
     \item \textbf{Parâmetros dos métodos nativos:} $T_0$ e $T_f$ calibrados no nível soft como no \texttt{sa2}, resfriamento planejado pela vazão de uma sondagem do próprio motor (2\% do tempo), com $T_f$ prevista para 75\% das avaliações (SA); perturbação LPlus2, descida aleatória de 30 tentativas, 100 iterações sem melhora por nível, nível máximo 3 e reinício pela melhor solução (ILSLevels).
@@ -46,4 +46,31 @@ Antes das sementes de avaliação, o protocolo foi exercitado nas três sementes
 
 \subsection{Resultados comparativos}
 
-\pendente{inserir tabelas e gráficos das execuções finais (E3, E1, E2), medidas agregadas, análise estatística, comparação com o baseline observado e curvas de convergência.}
+\subsubsection{Cenário E3: otimização conjunta}
+
+A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sementes por algoritmo). Todos os métodos alcançam ou se aproximam do piso estrutural de 4 violações fortes, zeram os conflitos curriculares em CC e deixam em SI apenas as quatro sobreposições inevitáveis. O \texttt{sa2} atinge os dois pisos (hard 4, déficit 28) em todas as sementes; o \texttt{sa\_pyoptframe} atinge o piso no nível hard em todas e no déficit em oito, com cerca de 60 mil avaliações --- 40\% a menos que as implementações de referência no mesmo tempo.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E3: medianas das dez sementes por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e3}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    Horário observado      & 15    & 48 & 0 & 3{,}000 & ---     & --- \\
+    Partida gulosa         & 5     & 33 & 0 & 2{,}264 & 3.186   & --- \\
+    \midrule
+    \texttt{ils}             & 4{,}5 & 30 & 0 & 2{,}232 & 100.000 & 524 \\
+    \texttt{ils\_pyoptframe} & 4     & 29 & 0 & 2{,}020 & 77.788  & 470 \\
+    \texttt{sa2}             & 4     & 28 & 0 & 2{,}126 & 100.000 & 470 \\
+    \texttt{sa\_pyoptframe}  & 4     & 28 & 0 & 1{,}898 & 60.152  & 470 \\
+    \texttt{vns}             & 4     & 30 & 0 & 1{,}939 & 100.000 & 579 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Na comparação pareada por semente contra o \texttt{sa2} (Wilcoxon exato), \texttt{sa\_pyoptframe} e \texttt{vns} vencem o nível suave ($p=0{,}010$ e $p=0{,}004$), enquanto \texttt{ils}, \texttt{vns} e \texttt{ils\_pyoptframe} perdem no déficit de carga anual ($p=0{,}002$, $0{,}004$ e $0{,}002$). Os dois métodos de recozimento dominam o cenário, o que sustenta a hipótese de que a aceitação de pioras controlada é decisiva para redistribuir obrigatórias entre docentes. A segunda fase do \texttt{sa2}, que reacende o déficit após o resfriamento no nível suave, explica a diferença para o \texttt{sa\_pyoptframe}, que com a mesma energia ainda encerrou duas execuções acima do piso de H12.
+
+\pendente{inserir as curvas de convergência e os resultados dos cenários E1 e E2 (custo de sequenciar as grades), em execução no momento da escrita.}
