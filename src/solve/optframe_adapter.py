@@ -35,11 +35,14 @@ from optframe.heuristics import BasicSimulatedAnnealing
 
 from src.solve.direct_objective import evaluate
 from src.solve.validation import validate_solution
-from src.solve.integrated import (
+from src.solve.integrated import (  # noqa: F401 (copy_solution_payload é reexportado)
     SearchResult,
+    _progress_entry,
     apply_move,
     calibrate_temperatures,
+    copy_solution_payload,
     greedy_improve,
+    is_better,
     propose_move,
     search_energy,
 )
@@ -48,26 +51,6 @@ from src.solve.integrated import (
 # ---------------------------------------------------------------------------
 # Solucao e problema
 # ---------------------------------------------------------------------------
-
-
-def copy_solution_payload(payload: dict) -> dict:
-    """Copia só o que os movimentos alteram; o resto do payload é compartilhado.
-
-    ``apply_move`` troca ``professor`` e ``professores_alocados`` da turma e
-    altera os dicionários de ``encontros``. Todo o resto (domínios, cadastros,
-    metadados) é somente leitura durante a busca. O ``deepcopy`` completo
-    custava cerca de 6 avaliações por cópia na instância oficial, e o OptFrame
-    copia a solução a cada passo.
-    """
-    classes = []
-    for item in payload.get("classes", []):
-        copied = dict(item)
-        if "encontros" in item:
-            copied["encontros"] = [dict(meeting) for meeting in item["encontros"]]
-        if isinstance(item.get("professores_alocados"), list):
-            copied["professores_alocados"] = list(item["professores_alocados"])
-        classes.append(copied)
-    return {**payload, "classes": classes}
 
 
 class SolutionTimetable:
@@ -87,18 +70,37 @@ class SolutionTimetable:
 class ProblemTimetable:
     """XProblem + XConstructive + XMinimize sobre o payload do TCC."""
 
-    def __init__(self, payload: dict, greedy_start: bool = True, max_candidates: int = 6):
+    def __init__(self, payload: dict, greedy_start: bool = True, max_candidates: int = 6, progress_every: int = 0):
         self.engine = Engine()
         self.base = copy.deepcopy(payload)
         self.greedy_start = greedy_start
         self.max_candidates = max_candidates
         self.evaluations = 0
         self.rng = random.Random()  # semeado por solve_sa_optframe
+        # Curva de convergência (melhor solução vista a cada ``progress_every``
+        # avaliações), no mesmo formato do ``progress`` dos algoritmos próprios.
+        # O motor não expõe isso; o melhor-até-agora é acompanhado no avaliador.
+        self.progress_every = int(progress_every)
+        self.progress_offset = 0
+        self.best_result = None
+        self.progress = []
+
+    def reset_progress(self, offset: int = 0) -> None:
+        self.evaluations = 0
+        self.progress_offset = int(offset)
+        self.best_result = None
+        self.progress = []
 
     @staticmethod
     def minimize(p: "ProblemTimetable", s: SolutionTimetable) -> float:
         p.evaluations += 1
-        return search_energy(evaluate(s.payload))
+        result = evaluate(s.payload)
+        if p.progress_every > 0:
+            if p.best_result is None or is_better(result, p.best_result):
+                p.best_result = result
+            if p.evaluations == 1 or p.evaluations % p.progress_every == 0:
+                p.progress.append(_progress_entry(p.progress_offset + p.evaluations, p.best_result))
+        return search_energy(result)
 
     @staticmethod
     def generateSolution(p: "ProblemTimetable") -> SolutionTimetable:
@@ -225,14 +227,17 @@ def solve_sa_optframe(
 # ---------------------------------------------------------------------------
 
 
-def build_protocol_engine(payload: dict, seed: int) -> ProblemTimetable:
+PROGRESS_EVERY = 5000  # 100 mil avaliações / 20 checkpoints, como nos algoritmos próprios
+
+
+def build_protocol_engine(payload: dict, seed: int, progress_every: int = PROGRESS_EVERY) -> ProblemTimetable:
     """Engine com avaliador, construtivo e a vizinhança integrada (NS 0).
 
     A partida é o próprio ``payload`` (a solução gulosa comum do protocolo).
     """
     # Erros Python dentro de callbacks ctypes nao se propagam com seguranca.
     search_energy(evaluate(payload))
-    p = ProblemTimetable(payload, greedy_start=False)
+    p = ProblemTimetable(payload, greedy_start=False, progress_every=progress_every)
     p.rng.seed(seed)
     p.engine.setup(p)
     p.engine.add_ns_class(p, NSIntegrated)
@@ -250,6 +255,7 @@ def _result(p: ProblemTimetable, sout, algorithm: str, seed: int, extra: dict):
         "seed_scope": "vizinhanca Python; RNG interno do OptFrame nao configurado",
         "evaluations": p.evaluations,
         "engine_best_energy": getattr(sout, "best_e", None),
+        "progress": list(p.progress),
         **extra,
     }
     return SearchResult(best_s.payload, evaluation, metadata)
@@ -273,7 +279,7 @@ def solve_sa_pyoptframe(payload: dict, seed: int, config: dict):
     if not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("O limite de tempo deve ser positivo e finito")
     began = time.monotonic()
-    p = build_protocol_engine(payload, seed)
+    p = build_protocol_engine(payload, seed, int(config.get("checkpoint_avaliacoes", PROGRESS_EVERY)))
     temperatures, used = calibrate_temperatures(
         payload, p.rng, int(config["amostra_calibracao"]),
         float(config["aceitacao_inicial"]), float(config["aceitacao_final"]),
@@ -286,7 +292,9 @@ def solve_sa_pyoptframe(payload: dict, seed: int, config: dict):
     BasicSimulatedAnnealing(p.engine, 0, 0, list_idx, 0.999999, iter_max, t0).search(probe_seconds)
     probe_rate = p.evaluations / max(time.monotonic() - probe_began, 1e-9)
     used += p.evaluations
-    p.evaluations = 0
+    # A sondagem é descartada; a curva de convergência começa na busca, com as
+    # avaliações de calibração e sondagem contadas no eixo, como no ``sa2``.
+    p.reset_progress(offset=used)
     left = seconds - (time.monotonic() - began)
     if left <= 0:
         raise ValueError("O limite de tempo acabou na calibração")
@@ -327,11 +335,13 @@ def solve_ils_pyoptframe(payload: dict, seed: int, config: dict):
     evaluations = 0
     restarts = 0
     best = None
+    progress = []
     while True:
         left = deadline - time.monotonic()
         if left <= 0.5 and best is not None:
             break
-        p = build_protocol_engine(current, seed + restarts)
+        p = build_protocol_engine(current, seed + restarts, int(config.get("checkpoint_avaliacoes", PROGRESS_EVERY)))
+        p.progress_offset = evaluations
         engine = p.engine
         ls = engine.build_local_search(
             "OptFrame:ComponentBuilder:LocalSearch:RDM",
@@ -351,10 +361,11 @@ def solve_ils_pyoptframe(payload: dict, seed: int, config: dict):
             raise RuntimeError("Falha ao montar o ILSLevels no engine")
         sout = engine.run_sos_search(ils, max(left, 0.5))
         evaluations += p.evaluations
+        progress += p.progress
         best = _result(p, sout, "ils_pyoptframe", seed, {})
         current = best.solution
         restarts += 1
-    best.metadata.update({"evaluations": evaluations, "seconds": seconds, "reinicios": restarts - 1})
+    best.metadata.update({"evaluations": evaluations, "seconds": seconds, "reinicios": restarts - 1, "progress": progress})
     return best
 
 

@@ -64,6 +64,26 @@ def is_better(candidate: dict, reference: dict) -> bool:
     return objective_key(candidate) < objective_key(reference)
 
 
+def copy_solution_payload(payload: dict) -> dict:
+    """Copia só o que os movimentos alteram; o resto do payload é compartilhado.
+
+    ``apply_move`` troca ``professor`` e ``professores_alocados`` da turma e
+    altera os dicionários de ``encontros``. Todo o resto (domínios, cadastros,
+    metadados) é somente leitura durante a busca. O ``deepcopy`` completo
+    custava cerca de 6 avaliações por cópia na instância oficial, e o OptFrame
+    copia a solução a cada passo.
+    """
+    classes = []
+    for item in payload.get("classes", []):
+        copied = dict(item)
+        if "encontros" in item:
+            copied["encontros"] = [dict(meeting) for meeting in item["encontros"]]
+        if isinstance(item.get("professores_alocados"), list):
+            copied["professores_alocados"] = list(item["professores_alocados"])
+        classes.append(copied)
+    return {**payload, "classes": classes}
+
+
 def assigned_teachers(item: dict) -> list[str]:
     values = item.get("professores_alocados")
     if isinstance(values, list) and values:
@@ -354,6 +374,8 @@ def _progress_entry(evaluations: int, result: dict) -> dict:
         "score": result["score"],
         "hard_violations": result["hard_violations"],
         "deficit_carga_anual": annual_deficit(result),
+        "excesso_capacidade": capacity_excess(result),
+        "soft_total": soft_value(result),
     }
 
 

@@ -214,6 +214,19 @@ class TestPyoptframeProtocolo(unittest.TestCase):
         self.assertGreater(meta["t0"], meta["tf"])
         self.assertTrue(0 < meta["alpha"] < 1)
 
+    def test_curva_de_convergencia_dos_nativos(self):
+        config = {**self.CONFIG, "checkpoint_avaliacoes": 25}
+        for name, solve in PYOPTFRAME_ALGORITHMS.items():
+            with self.subTest(algoritmo=name):
+                progress = solve(toy_payload(), 11, config).metadata["progress"]
+                self.assertGreater(len(progress), 1)
+                evaluations = [entry["evaluations"] for entry in progress]
+                self.assertEqual(evaluations, sorted(evaluations))
+                softs = [entry["soft_total"] for entry in progress]
+                self.assertTrue(all("hard_violations" in entry for entry in progress))
+                # melhor-até-agora: nunca piora ao longo da curva
+                self.assertTrue(all(b <= a + 1e-9 for a, b in zip(softs, softs[1:])))
+
     def test_rejeita_tempo_invalido(self):
         for name, solve in PYOPTFRAME_ALGORITHMS.items():
             with self.subTest(algoritmo=name), self.assertRaises(ValueError):
