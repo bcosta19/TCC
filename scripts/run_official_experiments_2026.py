@@ -35,7 +35,10 @@ import argparse
 import csv
 import itertools
 import json
+import os
+import platform
 import statistics
+import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -180,6 +183,41 @@ def summarize(rows: list[dict], floors: dict, baseline: dict, start: dict, refer
     return "\n".join(lines) + "\n"
 
 
+def machine_info() -> dict:
+    """Ambiente da execução, para reprodutibilidade: CPU, RAM, SO, versões e commit."""
+    info = {
+        "python": platform.python_version(),
+        "so": platform.platform(),
+        "nucleos_logicos": os.cpu_count(),
+    }
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                info["cpu"] = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal"):
+                info["memoria_total_mb"] = int(line.split()[1]) // 1024
+                break
+    except OSError:
+        pass
+    try:
+        import optframe
+        info["optframe"] = getattr(optframe, "__version__", None)
+    except ImportError:
+        info["optframe"] = None
+    try:
+        info["commit"] = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        info["commit"] = None
+    return info
+
+
 def run_batch(tasks: list[tuple], processes: int) -> tuple[list[dict], list[dict]]:
     rows, runs = [], []
     if not tasks:
@@ -273,6 +311,7 @@ def main() -> None:
         "config": config["id"], "cenario": args.cenario, "sementes": args.sementes, "avaliacoes": args.avaliacoes,
         "segundos": {"valor": seconds, "origem": seconds_source} if by_time else None,
         "processos": args.processos,
+        "maquina": machine_info(),
         "pisos": floors,
         "horario_real": {"objetivo": list(objective_key(baseline)), "h8_por_curso": curriculum_conflicts_by_course(payload)},
         "guloso": {"avaliacoes": greedy_metadata.get("evaluations"), "objetivo": list(objective_key(start_result)),
