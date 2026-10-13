@@ -1,8 +1,21 @@
 \section{Conclusão}
 \label{sec:conclusao}
 
-\pendente{redigir após os experimentos: retomar o objetivo geral, sintetizar a modelagem e a implementação, apresentar os principais resultados e indicar as limitações do estudo.}
+Este trabalho abordou a alocação anual de professores, horários e salas no IC/UFF por meio de uma abordagem meta-heurística implementada sobre o pyoptframe. O problema foi formalizado como uma variante do CB-CTT que incorpora a atribuição de professores, o horizonte anual, a sala por encontro, as grades de CC e SI com turmas compartilhadas e regras locais --- setores, horários fixos, descanso entre jornadas e carga mínima anual de obrigatórias.
+
+Uma pipeline reprodutível transformou os quadros de horários de 2026, as páginas públicas de oferta e as grades curriculares em uma instância auditável de 217 turmas físicas, 392 encontros semanais, 22 salas e 16 grupos curriculares, separando dados observados, decisões institucionais pendentes e hipóteses documentadas. Sobre essa base foram implementados o avaliador lexicográfico, os movimentos integrados, a melhoria gulosa e cinco algoritmos: três de referência (\texttt{sa2}, ILS e VNS) e dois nativos do motor (\textit{BasicSimulatedAnnealing} e \textit{ILSLevels}).
+
+Nas dez sementes de avaliação do cenário conjunto, os métodos de recozimento reduziram as 15 violações fortes da grade observada ao piso estrutural de 4 e o déficit de carga anual de 48 ao piso de 28. O SA nativo igualou os pisos com cerca de 40\% menos avaliações e o melhor custo suave; a segunda fase do \texttt{sa2}, que reacende o déficit após o resfriamento, é o que garante o piso de H12 em todas as sementes. Os cenários sequenciais mediram o custo de planejar as grades separadamente: duas turmas a mais de déficit mediano em qualquer ordem e um conflito curricular adicional quando SI é planejada antes de CC --- evidência quantitativa a favor do planejamento conjunto.
+
+As principais limitações são as hipóteses provisórias HP3--HP7, ainda pendentes de validação institucional; a impossibilidade de configurar a semente do gerador interno do pyoptframe, que torna as execuções nativas não exatamente reproduzíveis; e a exclusão das variantes nativas de ILS e VNS, que abortam a execução nesta versão do motor. A comparação entre implementações de referência e nativas equaliza o tempo de execução, mas não o número de avaliações.
 
 \subsection{Trabalhos futuros}
 
-\pendente{definir a partir das limitações observadas nos experimentos. Possibilidades: novas vizinhanças, métodos híbridos, calibração automática de parâmetros, atualização dos dados e interface de apoio à visualização das soluções.}
+\begin{itemize}
+    \item aplicar à instância as decisões institucionais registradas nas tabelas de revisão e repetir os experimentos sem hipóteses provisórias;
+    \item definir a semântica de H8 para seções alternativas, com base na verificação por trajetória já implementada;
+    \item investigar o controle da semente interna do pyoptframe e as interrupções das variantes nativas de ILS e VNS;
+    \item implementar avaliação incremental, novas vizinhanças (troca de professores e de salas entre turmas) e o fluxo combinado em que o SA busca viabilidade e ILS ou VNS refinam a solução;
+    \item formular um modelo de programação inteira para instâncias reduzidas, a fim de obter limitantes e validar as soluções heurísticas;
+    \item desenvolver uma visualização das grades geradas, para apoiar a discussão com a chefia e as coordenações.
+\end{itemize}
