@@ -48,7 +48,34 @@ Os pisos estruturais são 4 violações fortes e déficit 28. O \texttt{sa2} ati
 
 Duas leituras emergem do cenário. A primeira é o domínio dos métodos de recozimento: \texttt{sa2} e \texttt{sa\_pyoptframe} são os únicos a atingir o piso do déficit de carga anual com consistência, o que sugere que a aceitação de pioras controlada é decisiva para redistribuir obrigatórias entre os docentes --- movimento que exige sequências de trocas transitórias de custo maior. A segunda é que a segunda fase do \texttt{sa2}, que reacende o déficit depois do resfriamento no nível suave, cumpre o papel previsto: sem ela, o próprio \texttt{sa\_pyoptframe}, com a mesma energia, encerra duas execuções acima do piso de H12. Nas curvas de convergência, os dois SA se separam dos demais já no primeiro terço do orçamento e seguem melhorando até o fim.
 
-\pendente{inserir a figura de convergência do nível suave (coordenadas em \texttt{convergencia\_soft\_total.tex}) e os cenários E1/E2 quando as execuções terminarem.}
+\pendente{inserir a figura de convergência do nível suave (coordenadas em \texttt{convergencia\_soft\_total.tex}).}
+
+\subsubsection{Cenário E1: CC antes de SI}
+
+No cenário E1, as decisões livres de CC são otimizadas primeiro e congeladas antes da etapa de SI. A Tabela~\ref{tab:e1} resume as execuções. A diferença central em relação a E3 aparece no déficit de carga anual: a mediana do \texttt{sa2} sobe do piso 28 para 30 e nenhum método desce abaixo de 29. A interpretação é direta: a primeira etapa atribui docentes às obrigatórias de CC sem enxergar a demanda de SI que virá a seguir, e o congelamento impede a correção na segunda etapa --- as turmas compartilhadas, livres nas duas etapas, não bastam para recuperar o déficit.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E1 (CC $\to$ SI): medianas das dez sementes por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e1}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    \texttt{ils}             & 5     & 31     & 0 & 2{,}080 & 100.000 & 586 \\
+    \texttt{ils\_pyoptframe} & 4{,}5 & 31     & 0 & 1{,}949 & 115.334 & 534 \\
+    \texttt{sa2}             & 4     & 30     & 0 & 2{,}195 & 100.000 & 534 \\
+    \texttt{sa\_pyoptframe}  & 4     & 30     & 0 & 1{,}929 & 78.646  & 534 \\
+    \texttt{vns}             & 5     & 31{,}5 & 0 & 1{,}897 & 100.000 & 515 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana (5), e o \texttt{ils\_pyoptframe} fica entre os dois (4{,}5). No suave, o \texttt{sa\_pyoptframe} volta a superar o \texttt{sa2}, agora em nove das dez sementes ($p=0{,}002$), e o \texttt{vns} produz o melhor custo suave mediano (1{,}897). O custo agregado de sequenciar, porém, é nítido: contra E3, o déficit mediano piora em duas turmas para todos os métodos, e os conflitos remanescentes continuam concentrados em SI --- a grade que vai por último herda as decisões que a prejudicam.
+
+\pendente{inserir o cenário E2 (SI antes de CC) e a comparação final E1~$\times$~E2~$\times$~E3 quando a execução terminar.}
 
 \subsubsection{Conflitos curriculares e a interpretação de H8}
 \label{subsubsec:h8}

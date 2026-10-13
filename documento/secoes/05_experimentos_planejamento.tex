@@ -73,4 +73,26 @@ A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sement
 
 Na comparação pareada por semente contra o \texttt{sa2} (Wilcoxon exato), \texttt{sa\_pyoptframe} e \texttt{vns} vencem o nível suave ($p=0{,}010$ e $p=0{,}004$), enquanto \texttt{ils}, \texttt{vns} e \texttt{ils\_pyoptframe} perdem no déficit de carga anual ($p=0{,}002$, $0{,}004$ e $0{,}002$). Os dois métodos de recozimento dominam o cenário, o que sustenta a hipótese de que a aceitação de pioras controlada é decisiva para redistribuir obrigatórias entre docentes. A segunda fase do \texttt{sa2}, que reacende o déficit após o resfriamento no nível suave, explica a diferença para o \texttt{sa\_pyoptframe}, que com a mesma energia ainda encerrou duas execuções acima do piso de H12.
 
-\pendente{inserir as curvas de convergência e os resultados dos cenários E1 e E2 (custo de sequenciar as grades), em execução no momento da escrita.}
+\subsubsection{Cenário E1: CC antes de SI}
+
+A Tabela~\ref{tab:e1} resume o cenário em que as decisões livres de CC são otimizadas e congeladas antes da etapa de SI. Em relação a E3, o efeito central é no déficit de carga anual: a mediana do \texttt{sa2} sai do piso 28 para 30, e nenhum método desce abaixo de 29 --- a primeira etapa fixa docentes sem enxergar a demanda de SI, e o congelamento impede a correção. No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana. O \texttt{sa\_pyoptframe} supera o \texttt{sa2} no nível suave em nove das dez sementes ($p=0{,}002$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E1 (CC $\to$ SI): medianas das dez sementes por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e1}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    \texttt{ils}             & 5     & 31     & 0 & 2{,}080 & 100.000 & 586 \\
+    \texttt{ils\_pyoptframe} & 4{,}5 & 31     & 0 & 1{,}949 & 115.334 & 534 \\
+    \texttt{sa2}             & 4     & 30     & 0 & 2{,}195 & 100.000 & 534 \\
+    \texttt{sa\_pyoptframe}  & 4     & 30     & 0 & 1{,}929 & 78.646  & 534 \\
+    \texttt{vns}             & 5     & 31{,}5 & 0 & 1{,}897 & 100.000 & 515 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\pendente{inserir as curvas de convergência e o cenário E2 com a comparação final E1~$\times$~E2~$\times$~E3, em execução no momento da escrita.}

@@ -1,0 +1,202 @@
+% Apresentação de defesa do TCC — compilar com pdfLaTeX ou XeLaTeX.
+% Os números de E3 são definitivos (dados/processados/experimento_oficial_2026/e3_completo/).
+% PENDENTE: tabelas de E1/E2 e a figura de convergência entram quando os lotes terminarem.
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[Alocação de professores, horários e salas no IC/UFF]{Meta-heurísticas para a alocação integrada de professores, horários e salas\\no Instituto de Computação da UFF}
+\author[Bruno Costa dos Passos]{Bruno Costa dos Passos\\[0.5em]{\small Orientador: Igor Machado Coelho}}
+\institute[IC/UFF]{Instituto de Computação\\Universidade Federal Fluminense}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roteiro}
+  \tableofcontents
+\end{frame}
+
+\section{Contexto}
+
+\begin{frame}{O problema no IC/UFF}
+  \begin{itemize}
+    \item A cada ano, o IC precisa decidir \textbf{quem} ministra cada turma, \textbf{quando} ela ocorre e \textbf{onde} acontece cada encontro.
+    \item Três públicos com objetivos em tensão:
+      \begin{itemize}
+        \item \textbf{chefia de departamento}: cobertura das disciplinas e carga anual dos docentes;
+        \item \textbf{coordenações de CC e SI}: grades sem choques para os alunos;
+        \item \textbf{instituto}: uso das salas, capacidades e recursos.
+      \end{itemize}
+    \item Construção manual: trabalhosa, difícil de auditar e de comparar alternativas.
+    \item \textbf{Objetivo}: modelo formal + meta-heurísticas para gerar e avaliar grades com os mesmos critérios da grade praticada.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Formalização}
+  \begin{itemize}
+    \item Variante do \textit{Curriculum-Based Course Timetabling} (CB-CTT), com:
+      \begin{itemize}
+        \item atribuição de professores às turmas;
+        \item \textbf{horizonte anual} (dois semestres);
+        \item sala escolhida \textbf{por encontro};
+        \item duas grades (CC e SI) com \textbf{turmas compartilhadas};
+        \item regras locais: setores, horários fixos, descanso entre jornadas e carga mínima anual de obrigatórias (H12).
+      \end{itemize}
+    \item Turmas de outros departamentos (Cálculo, Física\ldots) entram como \textbf{referência fixa}: bloqueiam o horário dos alunos.
+    \item O critério de distância entre salas consecutivas foi retirado do escopo em acordo com o orientador.
+  \end{itemize}
+\end{frame}
+
+\section{Dados}
+
+\begin{frame}{Pipeline de dados}
+  \begin{itemize}
+    \item Fontes: quadros de horários 2026/1 e 2026/2 (PDFs), páginas públicas de oferta e grades curriculares de CC e SI.
+    \item Pipeline reprodutível: extração $\to$ auditoria $\to$ instância; dados ausentes completados por \textbf{hipóteses provisórias documentadas} (HP3--HP7), marcadas para validação do orientador.
+    \item Instância oficial de 2026:
+      \begin{itemize}
+        \item \textbf{217 turmas físicas}: 179 do IC + 38 externas de referência;
+        \item \textbf{392 encontros} semanais; \textbf{22 salas}; \textbf{63 docentes} (58 no universo H12);
+        \item \textbf{16 grupos curriculares}; 106 turmas de CC, 76 de SI, 35 compartilhadas.
+      \end{itemize}
+    \item Pisos estruturais dos dados: \textbf{4 conflitos curriculares inevitáveis} e \textbf{déficit H12 mínimo de 28}.
+  \end{itemize}
+\end{frame}
+
+\section{Modelagem e solução}
+
+\begin{frame}{Critérios de avaliação}
+  \begin{columns}
+    \column{0.5\textwidth}
+      \textbf{Fortes} (H1--H9 parcial, H8, H11):
+      \begin{itemize}
+        \item choque de professor, de sala e curricular;
+        \item recurso incompatível; descanso insuficiente.
+      \end{itemize}
+      \textbf{Níveis relaxados}:
+      \begin{itemize}
+        \item déficit de carga anual (H12);
+        \item excesso de capacidade (H10).
+      \end{itemize}
+    \column{0.5\textwidth}
+      \textbf{Suaves} (normalizados pelo quadro observado):
+      \begin{itemize}
+        \item dias trabalhados, janelas;
+        \item desperdício de capacidade, rodízio entre semestres;
+        \item preferências de docentes ponderadas por prioridade.
+      \end{itemize}
+      \vspace{0.5em}
+      Comparação por chave lexicográfica
+      $\kappa=\bigl(V_{\mathrm{hard}},\,D_{\mathrm{H12}},\,E_{\mathrm{cap}},\,Z_1\bigr)$.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Solução implementada}
+  \begin{itemize}
+    \item Representação única: professor + padrão semanal de horários + sala por encontro; movimentos integrados mantêm a consistência.
+    \item \textbf{Partida gulosa} comum a todas as buscas (até 8 candidatos por decisão).
+    \item Referência em Python: \texttt{sa2} (SA lexicográfico em \textbf{duas fases}: 20\% do orçamento recozendo H12, depois só o suave), ILS e VNS.
+    \item Nativos do pyoptframe 5.1.0: \textit{BasicSimulatedAnnealing} e \textit{ILSLevels} --- parada por \textbf{tempo} igual à mediana do \texttt{sa2} no próprio lote.
+    \item Validação estrutural independente confere cada solução retornada.
+  \end{itemize}
+\end{frame}
+
+\section{Experimentos}
+
+\begin{frame}{Protocolo}
+  \begin{itemize}
+    \item \textbf{10 sementes de avaliação} (101--1010), separadas das 3 de calibração; 6 processos em paralelo.
+    \item Orçamento: \textbf{100 mil avaliações} (referência, $\approx$8--10 min); nativos com o tempo mediano do \texttt{sa2} (470 s).
+    \item Máquina: Ryzen 7 7735HS, 16 núcleos, 6 GB, Python 3.14.7, pyoptframe 5.1.0; cada lote grava ambiente e \textit{commit}.
+    \item Análise: comparação lexicográfica por semente + \textbf{Wilcoxon pareado exato} por nível.
+    \item Três cenários de integração: \textbf{E1} (CC antes de SI), \textbf{E2} (SI antes de CC), \textbf{E3} (conjunto).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultados do cenário E3 (otimização conjunta)}
+  \begin{table}
+    \centering\small
+    \begin{tabular}{lrrrrr}
+      \toprule
+      \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déf.\ H12} & \textbf{Suave} & \textbf{Aval.} & \textbf{s} \\
+      \midrule
+      Horário observado     & 15    & 48 & 3{,}000 & ---     & --- \\
+      Partida gulosa        & 5     & 33 & 2{,}264 & 3.186   & --- \\
+      \midrule
+      \texttt{ils}            & 4{,}5 & 30 & 2{,}232 & 100.000 & 524 \\
+      \texttt{ils\_pyopt.}    & 4     & 29 & 2{,}020 & 77.788  & 470 \\
+      \texttt{sa2}            & 4     & 28 & 2{,}126 & 100.000 & 470 \\
+      \texttt{sa\_pyopt.}     & 4     & 28 & 1{,}898 & 60.152  & 470 \\
+      \texttt{vns}            & 4     & 30 & 1{,}939 & 100.000 & 579 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{itemize}
+    \item Pisos: hard 4 (conflitos inevitáveis, todos em SI) e déficit 28 --- \texttt{sa2} atinge ambos em \textbf{todas} as sementes.
+    \item SA nativo atinge os mesmos pisos com $\approx$40\% menos avaliações e vence o nível suave ($p=0{,}010$).
+    \item Wilcoxon vs.\ \texttt{sa2}: ILS/VNS/ILSLevels perdem no déficit ($p\leq0{,}004$); VNS vence no suave ($p=0{,}004$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Convergência (nível suave, E3)}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.85\textwidth, height=0.62\textheight,
+        xlabel={avaliações}, ylabel={melhor custo suave (mediana)},
+        xmin=0, legend style={font=\scriptsize, at={(0.98,0.98)}, anchor=north east},
+        grid=both, grid style={gray!15}]
+      % PENDENTE: colar as \addplot coordinates geradas em
+      % dados/processados/experimento_oficial_2026/e3_completo/convergencia_soft_total.tex
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Cenários de sequenciação (E1 e E2)}
+  \begin{itemize}
+    \item \textbf{E1}: primeiro as decisões livres de CC (só grupos de CC ativos em H8, exclusivas de SI congeladas), depois o restante; \textbf{E2}: ordem inversa; orçamento dividido meio a meio.
+    \item Mede o \textbf{custo de planejar uma grade depois da outra} --- e o custo da sequenciação em si (vs.\ E3).
+    \item \textbf{PENDENTE}: tabela comparando E1, E2 e E3 (medianas por nível, conflitos por curso).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Um resultado de modelagem: H8 e seções alternativas}
+  \begin{itemize}
+    \item Os 12 conflitos curriculares da grade observada são todos em SI --- e, em cada caso, existe escolha de seções sem choque (ex.: TCC00332-A1 $\times$ TCC00354-A1, mas TCC00354-B1 resolve).
+    \item H8 atual: proíbe sobreposição entre ofertas de códigos distintos do grupo --- trata seções alternativas como se fossem simultâneas.
+    \item Verificação paralela por \textbf{trajetória}: com o complemento da coleta web, 22 dos 32 grupos têm trajetória viável e nenhum fica comprovadamente sem.
+    \item Decisão de modelagem a confirmar com o orientador: contar conflito de ofertas $\times$ exigir trajetória viável.
+  \end{itemize}
+\end{frame}
+
+\section{Conclusão}
+
+\begin{frame}{Conclusão}
+  \begin{itemize}
+    \item Modelo realista e auditável para o timetabling anual do IC/UFF, com pipeline reprodutível de dados.
+    \item A busca reduz o quadro observado de 15 violações fortes ao piso estrutural de 4, e o déficit anual de 48 ao piso de 28.
+    \item Os métodos de recozimento (próprio e nativo) dominam; a segunda fase do \texttt{sa2} é o que fecha o déficit.
+    \item \textbf{Limitações}: hipóteses HP3--HP7 pendentes de validação; semente interna do pyoptframe não configurável; ILS/VNS nativos abortam (segfault) nesta versão.
+    \item \textbf{Futuros}: decisões institucionais nas tabelas de revisão, semântica de H8 por trajetória, avaliação incremental e visualização das grades.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering\Large Obrigado!
+\end{frame}
+
+\end{document}
