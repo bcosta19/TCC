@@ -215,11 +215,23 @@ Fechamento do protocolo antes das sementes de avaliação. Código:
 
 ### Execução das sementes de avaliação
 
-| Cenário | Rótulo | Algoritmos | Sementes |
-|---|---|---|---|
-| E3 | `e3_completo` | sa2, ils, vns, sa_pyoptframe, ils_pyoptframe | 101–1010 |
-| E1 | `e1_completo` | idem | 101–1010 |
-| E2 | `e2_completo` | idem | 101–1010 |
+| Cenário | Rótulo | Algoritmos | Sementes | Estado |
+|---|---|---|---|---|
+| E3 | `e3_completo` | sa2, ils, vns, sa_pyoptframe, ils_pyoptframe | 101–1010 | concluído 12/10 |
+| E1 | `e1_completo` | idem | 101–1010 | concluído 12/10 |
+| E2 | `e2_completo` | idem | 101–1010 | concluído 12/10 |
 
 Saídas em `dados/processados/experimento_oficial_2026/<rótulo>/`:
 `resultados.csv`, `execucoes.json`, `resumo.md` e as curvas de convergência.
+
+Resumo das medianas (nível hard / déficit H12 / suave; piso = 4 / 28):
+
+- **E3**: sa2 (4, 28, 2.126), sa_pyoptframe (4, 28, 1.898 com ~60 mil aval.,
+  470 s), vns (4, 30, 1.939), ils_pyoptframe (4, 29, 2.020), ils (4.5, 30,
+  2.232). Baseline: (15, 48, 3.000); guloso: (5, 33, 2.264).
+- **E1**: sa2 (4, 30, 2.195), sa_pyoptframe (4, 30, 1.929); ILS e VNS com
+  hard 5 na mediana.
+- **E2**: todos com hard 5 na mediana (conflito extra em CC) e déficit 30–31.
+
+Leituras: os dois SA atingem os pisos com regularidade só em E3; sequenciar
+custa +2 de déficit mediano e, na ordem SI→CC, +1 conflito curricular.

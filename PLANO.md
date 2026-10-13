@@ -54,10 +54,14 @@ Recomendação: tratar como **problema em estágios acoplados** no protótipo (h
   entre as etapas, turmas compartilhadas como decisão física única.
 - [x] Curvas de convergência de todos os algoritmos, inclusive os nativos,
   e gerador de coordenadas pgfplots (`scripts/plot_convergence_2026.py`).
-- [ ] Execução das sementes de avaliação nos três cenários e consolidação dos
-  resultados no texto.
-- [ ] Reescrita da monografia e do artigo sobre a instância oficial; montagem
-  da apresentação de defesa.
+- [x] Execução das sementes de avaliação nos três cenários
+  (`e3_completo`, `e1_completo`, `e2_completo` em
+  `dados/processados/experimento_oficial_2026/`): 5 algoritmos × 10 sementes
+  por cenário, com resumo, metadados de máquina e curvas de convergência.
+  Resultado central: E3 atinge os pisos (hard 4, déficit 28) com os dois SA;
+  sequenciar custa +2 de déficit e, na ordem SI→CC, +1 conflito curricular.
+- [x] Reescrita da monografia e do artigo sobre a instância oficial; montagem
+  da apresentação de defesa (`apresentacao/main.tex`, beamer).
 
 ### Atualização técnica — 04/09/2026
 
@@ -82,7 +86,7 @@ conter partes já implementadas. A situação verificada nesta rodada está em
   do OptFrame e definir orçamento comparável entre os métodos.
 - [ ] Aplicar as revisões institucionais ao JSON definitivo e validar os dados
   e hipóteses que serão usados no estudo final.
-- [ ] Executar experimentos finais, concluir resultados e discussão, revisar
+- [x] Executar experimentos finais, concluir resultados e discussão, revisar
   monografia, preparar artigo e defesa.
 
 O cronograma mensal original deve ser replanejado a partir dessas entregas;

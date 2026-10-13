@@ -95,4 +95,30 @@ A Tabela~\ref{tab:e1} resume o cenário em que as decisões livres de CC são ot
   \end{tabular}
 \end{table}
 
-\pendente{inserir as curvas de convergência e o cenário E2 com a comparação final E1~$\times$~E2~$\times$~E3, em execução no momento da escrita.}
+\subsubsection{Cenário E2: SI antes de CC}
+
+A ordem inversa (Tabela~\ref{tab:e2}) sai mais cara: todos os métodos terminam uma violação acima do piso na mediana, com o conflito extra recaindo sobre CC, e o déficit se mantém em 30--31 como em E1. Uma execução do \texttt{ils\_pyoptframe} chegou a sete violações fortes, o pior resultado dos três cenários.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E2 (SI $\to$ CC): medianas das dez sementes por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e2}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    \texttt{ils}             & 5 & 31 & 5 & 2{,}125 & 100.000 & 519 \\
+    \texttt{ils\_pyoptframe} & 5 & 31 & 0 & 2{,}003 & 97.329  & 446 \\
+    \texttt{sa2}             & 5 & 30 & 0 & 2{,}165 & 100.000 & 446 \\
+    \texttt{sa\_pyoptframe}  & 5 & 30 & 0 & 1{,}845 & 67.014  & 446 \\
+    \texttt{vns}             & 5 & 31 & 0 & 1{,}921 & 100.000 & 517 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Comparação entre cenários}
+
+A otimização conjunta (E3) é a única que alcança os dois pisos estruturais com regularidade. Sequenciar as grades custa, na mediana, duas turmas de déficit anual, e a ordem importa: planejar CC antes de SI preserva o piso de violações fortes, enquanto SI antes de CC adiciona um conflito curricular em CC. O resultado quantifica o custo institucional de planejar as duas grades separadamente --- e em que ordem, se a separação for inevitável.
+
+\pendente{inserir as curvas de convergência (coordenadas em \texttt{convergencia\_soft\_total.tex} de cada lote).}

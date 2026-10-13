@@ -73,9 +73,53 @@ No cenário E1, as decisões livres de CC são otimizadas primeiro e congeladas 
   \end{tabular}
 \end{table}
 
-No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana (5), e o \texttt{ils\_pyoptframe} fica entre os dois (4{,}5). No suave, o \texttt{sa\_pyoptframe} volta a superar o \texttt{sa2}, agora em nove das dez sementes ($p=0{,}002$), e o \texttt{vns} produz o melhor custo suave mediano (1{,}897). O custo agregado de sequenciar, porém, é nítido: contra E3, o déficit mediano piora em duas turmas para todos os métodos, e os conflitos remanescentes continuam concentrados em SI --- a grade que vai por último herda as decisões que a prejudicam.
+No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana (5), e o \texttt{ils\_pyoptframe} fica entre os dois (4{,}5); os excedentes ocasionais recaem sobre CC, pelas turmas compartilhadas que a segunda etapa ainda movimenta. No suave, o \texttt{sa\_pyoptframe} volta a superar o \texttt{sa2}, agora em nove das dez sementes ($p=0{,}002$), e o \texttt{vns} produz o melhor custo suave mediano (1{,}897). O custo agregado de sequenciar, porém, é nítido: contra E3, o déficit mediano piora em duas turmas para todos os métodos.
 
-\pendente{inserir o cenário E2 (SI antes de CC) e a comparação final E1~$\times$~E2~$\times$~E3 quando a execução terminar.}
+\subsubsection{Cenário E2: SI antes de CC}
+
+A Tabela~\ref{tab:e2} resume a ordem inversa. Sequenciar SI primeiro custa mais caro que o contrário: todos os métodos terminam uma violação acima do piso na mediana (5), com o conflito extra recaindo sobre CC. O déficit permanece em torno de 30--31, como em E1. Uma execução do \texttt{ils\_pyoptframe} chegou a sete violações fortes, pior caso observado nos três cenários.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cenário E2 (SI $\to$ CC): medianas das dez sementes por algoritmo. Fonte: elaborada pelo autor (2026).}
+  \label{tab:e2}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Excesso H10} & \textbf{Suave} & \textbf{Avaliações} & \textbf{Segundos} \\
+    \midrule
+    \texttt{ils}             & 5 & 31 & 5 & 2{,}125 & 100.000 & 519 \\
+    \texttt{ils\_pyoptframe} & 5 & 31 & 0 & 2{,}003 & 97.329  & 446 \\
+    \texttt{sa2}             & 5 & 30 & 0 & 2{,}165 & 100.000 & 446 \\
+    \texttt{sa\_pyoptframe}  & 5 & 30 & 0 & 1{,}845 & 67.014  & 446 \\
+    \texttt{vns}             & 5 & 31 & 0 & 1{,}921 & 100.000 & 517 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Comparação entre cenários}
+
+A Tabela~\ref{tab:cenarios} consolida o efeito da ordem de planejamento sobre o melhor método de cada família. A otimização conjunta (E3) é a única que alcança os dois pisos estruturais com regularidade; sequenciar custa, na mediana, duas turmas de déficit anual, e a ordem importa: planejar CC antes de SI preserva o piso de violações fortes, enquanto SI antes de CC adiciona um conflito curricular em CC. O resultado quantifica o argumento institucional pela integração: quem planeja primeiro impõe restrições invisíveis a quem vem depois.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparação dos cenários: medianas do \texttt{sa2} (referência) e do \texttt{sa\_pyoptframe} (nativo). Fonte: elaborada pelo autor (2026).}
+  \label{tab:cenarios}
+  \small
+  \begin{tabular}{llrrr}
+    \toprule
+    \textbf{Cenário} & \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déficit H12} & \textbf{Suave} \\
+    \midrule
+    E1 (CC $\to$ SI) & \texttt{sa2}            & 4 & 30 & 2{,}195 \\
+                     & \texttt{sa\_pyoptframe} & 4 & 30 & 1{,}929 \\
+    E2 (SI $\to$ CC) & \texttt{sa2}            & 5 & 30 & 2{,}165 \\
+                     & \texttt{sa\_pyoptframe} & 5 & 30 & 1{,}845 \\
+    E3 (conjunto)    & \texttt{sa2}            & 4 & 28 & 2{,}126 \\
+                     & \texttt{sa\_pyoptframe} & 4 & 28 & 1{,}898 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsubsection{Conflitos curriculares e a interpretação de H8}
 \label{subsubsec:h8}
