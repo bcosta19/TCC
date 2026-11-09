@@ -1,6 +1,5 @@
 % Apresentação de defesa do TCC — compilar com pdfLaTeX ou XeLaTeX.
-% Os números de E3 são definitivos (dados/processados/experimento_oficial_2026/e3_completo/).
-% PENDENTE: tabelas de E1/E2 e a figura de convergência entram quando os lotes terminarem.
+% Resultados preservados: dados/processados/experimento_oficial_2026/{e1,e2,e3}_completo/.
 \documentclass[aspectratio=169,11pt]{beamer}
 
 \usepackage[utf8]{inputenc}
@@ -15,7 +14,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
-\title[Alocação de professores, horários e salas no IC/UFF]{Meta-heurísticas para a alocação integrada de professores, horários e salas\\no Instituto de Computação da UFF}
+\title[Alocação de professores, horários e salas no IC/UFF]{Meta-heurísticas para a alocação integrada de professores, horários e salas no Instituto de Computação da UFF}
 \author[Bruno Costa dos Passos]{Bruno Costa dos Passos\\[0.5em]{\small Orientador: Igor Machado Coelho}}
 \institute[IC/UFF]{Instituto de Computação\\Universidade Federal Fluminense}
 \date{2026}
@@ -24,10 +23,6 @@
 
 \begin{frame}
   \titlepage
-\end{frame}
-
-\begin{frame}{Roteiro}
-  \tableofcontents
 \end{frame}
 
 \section{Contexto}
@@ -71,7 +66,7 @@
       \begin{itemize}
         \item \textbf{217 turmas físicas}: 179 do IC + 38 externas de referência;
         \item \textbf{392 encontros} semanais; \textbf{22 salas}; \textbf{63 docentes} (58 no universo H12);
-        \item \textbf{16 grupos curriculares}; 106 turmas de CC, 76 de SI, 35 compartilhadas.
+        \item \textbf{16 grupos curriculares} por semestre; 106 turmas exclusivas de CC, 76 de SI, 35 compartilhadas.
       \end{itemize}
     \item Pisos estruturais dos dados: \textbf{4 conflitos curriculares inevitáveis} e \textbf{déficit H12 mínimo de 28}.
   \end{itemize}
@@ -82,10 +77,11 @@
 \begin{frame}{Critérios de avaliação}
   \begin{columns}
     \column{0.5\textwidth}
-      \textbf{Fortes} (H1--H9 parcial, H8, H11):
+      \textbf{Fortes} (somadas em $V_{\mathrm{hard}}$):
       \begin{itemize}
         \item choque de professor, de sala e curricular;
-        \item recurso incompatível; descanso insuficiente.
+        \item recurso incompatível; descanso insuficiente (H11).
+        \item H1--H5 estruturais: garantidas pela representação.
       \end{itemize}
       \textbf{Níveis relaxados}:
       \begin{itemize}
@@ -97,7 +93,7 @@
       \begin{itemize}
         \item dias trabalhados, janelas;
         \item desperdício de capacidade, rodízio entre semestres;
-        \item preferências de docentes ponderadas por prioridade.
+        \item preferências de docentes (prioridade uniforme no experimento).
       \end{itemize}
       \vspace{0.5em}
       Comparação por chave lexicográfica
@@ -120,10 +116,11 @@
 \begin{frame}{Protocolo}
   \begin{itemize}
     \item \textbf{10 sementes de avaliação} (101--1010), separadas das 3 de calibração; 6 processos em paralelo.
-    \item Orçamento: \textbf{100 mil avaliações} (referência, $\approx$8--10 min); nativos com o tempo mediano do \texttt{sa2} (470 s).
-    \item Máquina: Ryzen 7 7735HS, 16 núcleos, 6 GB, Python 3.14.7, pyoptframe 5.1.0; cada lote grava ambiente e \textit{commit}.
-    \item Análise: comparação lexicográfica por semente + \textbf{Wilcoxon pareado exato} por nível.
+    \item Orçamento: \textbf{100 mil avaliações} no total (referência); nativos com o tempo mediano do \texttt{sa2} no lote: E1 534 s, E2 446 s e E3 470 s.
+    \item Máquina: Ryzen 7 7735HS, 16 núcleos lógicos, 5.596 MB, Python 3.14.7, pyoptframe 5.1.0; cada lote grava ambiente e \textit{commit}.
+    \item Análise: comparação lexicográfica por semente + \textbf{Wilcoxon pareado bilateral exato} em hard, H12 e suave, sem correção para comparações múltiplas.
     \item Três cenários de integração: \textbf{E1} (CC antes de SI), \textbf{E2} (SI antes de CC), \textbf{E3} (conjunto).
+    \item E1/E2: metade do orçamento por etapa; compartilhadas otimizadas primeiro e \textbf{congeladas na segunda etapa}.
   \end{itemize}
 \end{frame}
 
@@ -147,32 +144,9 @@
   \end{table}
   \begin{itemize}
     \item Pisos: hard 4 (conflitos inevitáveis, todos em SI) e déficit 28 --- \texttt{sa2} atinge ambos em \textbf{todas} as sementes.
-    \item SA nativo atinge os mesmos pisos com $\approx$40\% menos avaliações e vence o nível suave ($p=0{,}010$).
-    \item Wilcoxon vs.\ \texttt{sa2}: ILS/VNS/ILSLevels perdem no déficit ($p\leq0{,}004$); VNS vence no suave ($p=0{,}004$).
+    \item SA nativo atinge ambos os pisos em \textbf{8 de 10} sementes, com $\approx$40\% menos avaliações na mediana; menor suave ($p=0{,}010$).
+    \item Pela chave completa, \texttt{sa2} vence ILS/VNS/ILSLevels nas dez sementes e o SA nativo em quatro. Os valores de $p$ são por nível, não por vitória lexicográfica.
   \end{itemize}
-\end{frame}
-
-\begin{frame}{Convergência (nível suave, E3)}
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-        width=0.85\textwidth, height=0.62\textheight,
-        xlabel={avaliações}, ylabel={melhor custo suave (mediana)},
-        xmin=0, legend style={font=\scriptsize, at={(0.98,0.98)}, anchor=north east},
-        grid=both, grid style={gray!15}]
-      % dados/processados/experimento_oficial_2026/e3_completo/convergencia_soft_total.tex
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.252602) (15000,2.243006) (20000,2.254858) (25000,2.289880) (30000,2.264948) (35000,2.264726) (40000,2.264726) (45000,2.244378) (50000,2.230139) (55000,2.223443) (60000,2.240524) (65000,2.232053) (70000,2.236160) (75000,2.228586) (80000,2.245224) (85000,2.281589) (90000,2.252325) (95000,2.244388) (100000,2.231700)};
-      \addlegendentry{ILS}
-      \addplot+[mark=none, thick] coordinates {(5000,2.182518) (10000,2.181262) (15000,2.156532) (20000,2.110710) (25000,2.091035) (30000,2.085486) (35000,2.096057) (40000,2.067641) (45000,2.084339) (50000,2.045790) (55000,2.051355) (60000,2.042662) (65000,2.027501) (70000,2.027501) (75000,2.026856) (80000,2.019229) (85000,2.013694) (90000,2.024136) (95000,2.024136) (100000,2.024136)};
-      \addlegendentry{ILSLevels (pyoptframe)}
-      \addplot+[mark=none, thick] coordinates {(5000,3.644414) (10000,3.748059) (15000,3.680358) (20000,3.354558) (25000,3.190801) (30000,3.147521) (35000,3.094621) (40000,2.985329) (45000,2.904328) (50000,2.841641) (55000,2.818356) (60000,2.713470) (65000,2.620829) (70000,2.572203) (75000,2.421844) (80000,2.375654) (85000,2.328718) (90000,2.247621) (95000,2.164061) (100000,2.126370)};
-      \addlegendentry{SA lexicográfico (sa2)}
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,3.014661) (15000,2.994573) (20000,2.901323) (25000,2.750791) (30000,2.678995) (35000,2.535889) (40000,2.443448) (45000,2.336366) (50000,2.224185) (55000,2.167176) (60000,1.988699) (65000,1.942785) (70000,1.942785) (75000,1.942785) (80000,1.942785) (85000,1.942785) (90000,1.942785) (95000,1.942785) (100000,1.942785)};
-      \addlegendentry{BasicSA (pyoptframe)}
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.142047) (15000,2.067577) (20000,2.060165) (25000,2.060951) (30000,2.078303) (35000,2.032287) (40000,2.032287) (45000,2.006593) (50000,1.990001) (55000,1.985784) (60000,1.960887) (65000,1.944918) (70000,1.944469) (75000,1.944469) (80000,1.973006) (85000,1.969379) (90000,1.980700) (95000,1.964129) (100000,1.938843)};
-      \addlegendentry{VNS}
-    \end{axis}
-  \end{tikzpicture}
 \end{frame}
 
 \begin{frame}{Cenários de sequenciação: E1 e E2 vs.\ E3}
@@ -192,17 +166,17 @@
     \end{tabular}
   \end{table}
   \begin{itemize}
-    \item Sequenciar custa \textbf{+2 no déficit mediano} em qualquer ordem --- quem decide antes não vê a demanda do outro curso.
-    \item A ordem importa: CC antes preserva o piso hard; \textbf{SI antes adiciona um conflito curricular} em todos os métodos.
-    \item Recomendação quantificada: planejamento \textbf{conjunto} --- e, se sequencial, CC primeiro.
+    \item Nos \textbf{dois SA}, sequenciar aumenta o déficit mediano de 28 para 30 nas duas ordens.
+    \item E1 preserva o piso hard nos dois SA; em E2, todos os métodos têm \textbf{um conflito adicional na mediana}.
+    \item E3 é favorecido nas condições estudadas; não se isolam os efeitos do congelamento, da ativação de H8 e da divisão do orçamento.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Um resultado de modelagem: H8 e seções alternativas}
   \begin{itemize}
-    \item Os 12 conflitos curriculares da grade observada são todos em SI --- e, em cada caso, existe escolha de seções sem choque (ex.: TCC00332-A1 $\times$ TCC00354-A1, mas TCC00354-B1 resolve).
-    \item H8 atual: proíbe sobreposição entre ofertas de códigos distintos do grupo --- trata seções alternativas como se fossem simultâneas.
-    \item Verificação paralela por \textbf{trajetória}: com o complemento da coleta web, 22 dos 32 grupos têm trajetória viável e nenhum fica comprovadamente sem.
+    \item Instância oficial: 12 conflitos curriculares, todos em SI. Diagnóstico anterior do \textbf{piloto sintético}: dez sobreposições, com escolhas de seções sem choque nos grupos daquele recorte.
+    \item H8 atual: proíbe sobreposição entre ofertas de códigos distintos do grupo --- não escolhe uma seção por disciplina.
+    \item No piloto, com complemento web, \textbf{22 dos 32 grupos} têm trajetória; dez ficam inconclusivos. Isso não comprova trajetórias para a instância oficial nem vagas suficientes.
     \item Decisão de modelagem a confirmar com o orientador: contar conflito de ofertas $\times$ exigir trajetória viável.
   \end{itemize}
 \end{frame}
@@ -213,14 +187,59 @@
   \begin{itemize}
     \item Modelo realista e auditável para o timetabling anual do IC/UFF, com pipeline reprodutível de dados.
     \item A busca reduz o quadro observado de 15 violações fortes ao piso estrutural de 4, e o déficit anual de 48 ao piso de 28.
-    \item Os métodos de recozimento (próprio e nativo) dominam; a segunda fase do \texttt{sa2} é o que fecha o déficit.
-    \item \textbf{Limitações}: hipóteses HP3--HP7 pendentes de validação; semente interna do pyoptframe não configurável; ILS/VNS nativos abortam (segfault) nesta versão.
+    \item \texttt{sa2} atinge ambos os pisos em 10/10 sementes; SA nativo, em 8/10. Sem ablação, não se atribui causalmente a diferença às fases ou à aceitação de pioras.
+    \item \textbf{Limitações}: HP3--HP7 pendentes de validação; semente interna do pyoptframe não configurável. BasicILS e VNS nativos ficaram fora por interrupções; \textbf{ILSLevels participou}.
     \item \textbf{Futuros}: decisões institucionais nas tabelas de revisão, semântica de H8 por trajetória, avaliação incremental e visualização das grades.
   \end{itemize}
 \end{frame}
 
 \begin{frame}
   \centering\Large Obrigado!
+\end{frame}
+
+\appendix
+
+\begin{frame}{Apoio: hipóteses provisórias HP3--HP7}
+  \small
+  \begin{tabular}{p{0.25\textwidth}p{0.68\textwidth}}
+    \toprule
+    Capacidade (HP3) & Maior número de vagas observado na sala em 2026; limite inferior da capacidade física \\
+    Laboratório (HP4) & Exigido nos encontros observados em sala com identificador iniciado por L \\
+    Setor e dias (HP5) & Setor da planilha de 2025 quando único; senão, afinidade de assunto entre os 13 setores \\
+    Habilitação (HP6) & Docente que ministrou a disciplina em 2025 ou 2026 \\
+    Universo de H12 (HP7) & Docentes permanentes do IC, pela página do instituto e pela carga de 2025 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+
+  Instância tecnicamente pronta $\neq$ dados validados institucionalmente: as hipóteses aguardam a avaliação do orientador.
+\end{frame}
+
+\begin{frame}{Apoio: convergência do nível suave (E3)}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.68\textwidth, height=4.6cm,
+        xlabel={avaliações}, ylabel={custo suave (mediana)},
+        xmin=0, xmax=100000, scaled x ticks=false,
+        xtick={0,25000,50000,75000,100000}, xticklabels={0,25 mil,50 mil,75 mil,100 mil},
+        tick label style={font=\scriptsize}, label style={font=\scriptsize},
+        legend style={font=\scriptsize}, legend pos=outer north east,
+        grid=both, grid style={gray!15}]
+      % dados/processados/experimento_oficial_2026/e3_completo/convergencia_soft_total.tex
+      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.252602) (15000,2.243006) (20000,2.254858) (25000,2.289880) (30000,2.264948) (35000,2.264726) (40000,2.264726) (45000,2.244378) (50000,2.230139) (55000,2.223443) (60000,2.240524) (65000,2.232053) (70000,2.236160) (75000,2.228586) (80000,2.245224) (85000,2.281589) (90000,2.252325) (95000,2.244388) (100000,2.231700)};
+      \addlegendentry{ILS}
+      \addplot+[mark=none, thick] coordinates {(5000,2.182518) (10000,2.181262) (15000,2.156532) (20000,2.110710) (25000,2.091035) (30000,2.085486) (35000,2.096057) (40000,2.067641) (45000,2.084339) (50000,2.045790) (55000,2.051355) (60000,2.042662) (65000,2.027501) (70000,2.027501) (75000,2.026856) (80000,2.019229) (85000,2.013694) (90000,2.024136) (95000,2.024136) (100000,2.024136)};
+      \addlegendentry{ILSLevels (pyoptframe)}
+      \addplot+[mark=none, thick] coordinates {(5000,3.644414) (10000,3.748059) (15000,3.680358) (20000,3.354558) (25000,3.190801) (30000,3.147521) (35000,3.094621) (40000,2.985329) (45000,2.904328) (50000,2.841641) (55000,2.818356) (60000,2.713470) (65000,2.620829) (70000,2.572203) (75000,2.421844) (80000,2.375654) (85000,2.328718) (90000,2.247621) (95000,2.164061) (100000,2.126370)};
+      \addlegendentry{SA lexicográfico (sa2)}
+      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,3.014661) (15000,2.994573) (20000,2.901323) (25000,2.750791) (30000,2.678995) (35000,2.535889) (40000,2.443448) (45000,2.336366) (50000,2.224185) (55000,2.167176) (60000,1.988699) (65000,1.942785) (70000,1.942785) (75000,1.942785) (80000,1.942785) (85000,1.942785) (90000,1.942785) (95000,1.942785) (100000,1.942785)};
+      \addlegendentry{BasicSA (pyoptframe)}
+      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.142047) (15000,2.067577) (20000,2.060165) (25000,2.060951) (30000,2.078303) (35000,2.032287) (40000,2.032287) (45000,2.006593) (50000,1.990001) (55000,1.985784) (60000,1.960887) (65000,1.944918) (70000,1.944469) (75000,1.944469) (80000,1.973006) (85000,1.969379) (90000,1.980700) (95000,1.964129) (100000,1.938843)};
+      \addlegendentry{VNS}
+    \end{axis}
+  \end{tikzpicture}
+  \par{\scriptsize Melhor solução lexicográfica registrada, não mínimo isolado do suave. Nos nativos, prolonga-se o último checkpoint: SA nativo 1{,}943 na curva vs.\ 1{,}898 final; o patamar não comprova estabilização.}
 \end{frame}
 
 \end{document}
