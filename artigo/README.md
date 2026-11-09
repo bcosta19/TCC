@@ -11,10 +11,9 @@ Agradecimentos.
 1. Envie `../artigo_overleaf.zip` em *New Project → Upload Project*
    (o zip contém esta pasta, sem o README).
 2. Compilador: **pdfLaTeX** (padrão). Documento principal: `main.tex`.
-3. Se o pdfLaTeX apontar algum erro de pacote, troque para **XeLaTeX** em
-   *Menu → Compiler*. A versão atual foi testada com XeTeX (Tectonic 0.15),
-   gerando 33 páginas sem erros, sem referências indefinidas e sem linhas
-   estouradas.
+3. Para compilação local, também é possível usar `tectonic main.tex`.
+   Confira os avisos de referências, fórmulas e diagramação após cada revisão;
+   PDFs e ZIPs anteriores não são atualizados automaticamente.
 
 Para recriar o zip depois de editar os arquivos, a partir da raiz do repositório:
 
@@ -32,7 +31,7 @@ cd artigo && zip -r ../artigo_overleaf.zip main.tex pretextuais.tex postextuais.
 | `secoes/01_introducao.tex` | 1. Introdução, objetivos, contribuições |
 | `secoes/02_fundamentacao.tex` | 2.1 Fundamentação teórica e trabalhos relacionados |
 | `secoes/03_problema_modelagem.tex` | 2.2 Caracterização e 2.3 Modelagem matemática |
-| `secoes/04_dados_instancias.tex` | 2.4 Dados, instância observada e perfis sintéticos |
+| `secoes/04_dados_instancias.tex` | 2.4 Fontes, instância oficial e hipóteses HP3–HP7 |
 | `secoes/05_metodo.tex` | 2.5 Representação, movimentos, meta-heurísticas, pyoptframe |
 | `secoes/06_experimentos_resultados.tex` | 2.6 Protocolo e 2.7 Resultados e discussão |
 | `secoes/07_conclusao.tex` | 3. Conclusão e trabalhos futuros |
@@ -48,39 +47,46 @@ legenda de figura abaixo e de tabela acima, com a fonte na legenda.
 Todos os números vêm de artefatos do repositório; nenhum resultado foi
 estimado ou inventado.
 
-- Instância e auditoria: `dados/processados/auditoria_2026_cc_si.md`.
-- Perfil v1: `dados/processados/relatorio_experimento_sintetico_2026.md` e CSV.
-- Perfil v2: `dados/processados/relatorio_experimento_sintetico_2026_v2_hp.md` e CSV.
-- Piloto nativo: `dados/processados/piloto_optframe_20260904_final/` (v1) e
-  `piloto_optframe_20260907_204501/` (v2).
-- H8: `dados/processados/diagnostico_curricular_2026/` e `h8_trajetorias_2026/`.
-- Hipóteses HP1/HP2: `anotacoes/hipoteses_provisorias_2026_09_07.md`.
+- Instância: `dados/processados/instancia_oficial_2026.json`, construída
+  por `scripts/build_official_instance_2026.py`.
+- Configuração e protocolo: `dados/config_oficial_2026.json` e
+  `anotacoes/protocolo_experimental_2026_10_10.md`.
+- Resultados oficiais: `dados/processados/experimento_oficial_2026/`,
+  lotes `e1_completo`, `e2_completo` e `e3_completo`; cada um preserva CSV,
+  resumo, manifesto e checkpoints de convergência.
+- Hipóteses HP3–HP7: `anotacoes/hipoteses_provisorias_2026_10_10.md`.
+- Diagnósticos exploratórios de H8: `dados/processados/diagnostico_curricular_2026/`
+  e `h8_trajetorias_2026/`. Foram produzidos sobre o perfil sintético v1,
+  não demonstram viabilidade da instância oficial final.
+- Apêndice C: resultados dos perfis sintéticos v1 e v2, separados dos lotes oficiais.
 
-## Pendências marcadas no texto
+## Revisão e pendências de entrega
 
-Os trechos `\pendente{...}` aparecem em vermelho no PDF. Busque por
-`\pendente` para encontrá-los e remova todos antes da versão final.
+Revisão de consistência de 08/11/2026:
 
-**Dados pessoais e formais**
-- E-mails idUFF do autor e do orientador (`secoes/00_resumo.tex`).
-- Banca, data de aprovação e ficha catalográfica (`pretextuais.tex`).
-- Agradecimentos pessoais e revisão da declaração de uso de IA (`postextuais.tex`).
-- Endereço público do repositório, se houver (`postextuais.tex`).
+- E1/E2 congelam as turmas compartilhadas na segunda etapa, conforme o código
+  e os manifestos, e não as mantêm livres nas duas etapas.
+- A diferença mediana de duas unidades em H12 foi delimitada aos dois métodos
+  de SA; vantagem no suave não implica vitória lexicográfica.
+- O déficit é recozido na primeira fase do `sa2`; os experimentos não isolam
+  causalmente a contribuição de cada fase.
+- As curvas nativas preservadas prolongam o último checkpoint disponível.
+  Seu ponto final pode diferir do resultado final apresentado na tabela.
+- A formulação foi alinhada à contagem por turma–sala, à cotutoria, à
+  normalização e aos domínios efetivamente usados.
+- Referências de Santos e Andrade foram corrigidas ou retiradas com evidências
+  registradas em `anotacoes/literatura.md`; não foram mantidas citações sem
+  fonte confirmada para sustentar as afirmações removidas.
 
-**Decisões com o orientador**
-- Fonte normativa de H12, prioridade e descanso (`01_introducao.tex`).
-- Hard × soft de H8, H10 e H11; universo de H12; pesos dos critérios (`03_problema_modelagem.tex`).
-- Hipóteses HP1/HP2 do perfil v2 (`04_dados_instancias.tex`).
-- Semântica de H8 para turmas alternativas (`06_…` e `07_conclusao.tex`).
-- Manter ou retirar os cenários E1–E3 (`01_introducao.tex` e `06_…`).
+Antes da entrega:
 
-**Experimentos definitivos**
-- Instância oficial, protocolo final, teste estatístico e gráficos de convergência (`06_…`).
-- Máquina usada nos experimentos (`06_…`).
-- Controle da semente interna do OptFrame e ILS/VNS nativos (`05_metodo.tex`).
-- Atualizar resumo, abstract, resultados, discussão e conclusão com os números finais.
-
-**Texto e referências**
-- Trabalhos relacionados aplicados, por exemplo do SBPO (`02_fundamentacao.tex`).
-- Data de acesso do relatório da ITC-2007 (`referencias.bib`).
-- Comandos exatos de reprodução do perfil v2 (`postextuais.tex`).
+- Preencher a data de aprovação, a data da versão final e inserir a ficha
+  catalográfica; conferir os dados da banca em `pretextuais.tex`.
+- Submeter HP3–HP7 e a aplicabilidade das regras institucionais à validação
+  do orientador. Prontidão técnica não equivale a validação institucional.
+- Conferir se a semântica de H8 por ofertas e o rodízio por
+  `(ano, curso, código)` correspondem à intenção acadêmica.
+- Tratar os testes por nível como exploratórios, sem correção por comparações
+  múltiplas; não inferir superioridade global a partir de um único nível.
+- Atualizar o ZIP e os PDFs de entrega a partir das fontes revisadas. Não
+  confundir os arquivos compilados anteriormente com esta revisão.

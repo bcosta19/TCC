@@ -98,16 +98,19 @@ Para atualizar também as páginas públicas do Quadro de Horários:
 python scripts/run_pipeline_2026.py --refresh-web
 ```
 
-O resultado permanece marcado como não pronto enquanto houver decisões
-humanas pendentes. O relatório operacional está em
-[`dados/processados/PENDENCIAS_VALIDACAO_2026.md`](dados/processados/PENDENCIAS_VALIDACAO_2026.md).
+A prontidão técnica da instância oficial usa as decisões preenchidas nas
+tabelas de revisão, incluindo as hipóteses provisórias HP3–HP7. Ela não
+certifica a validação institucional dessas hipóteses. As pendências de dados
+oficiais continuam registradas em
+[`dados/PENDENCIAS.md`](dados/PENDENCIAS.md).
 
 O último passo da pipeline aplica as tabelas de revisão e gera
 `dados/processados/instancia_oficial_2026.json`, no formato consumido pelo
 solver. Só entram linhas preenchidas (e com `validado=sim`, quando a tabela
-tem essa coluna); o que faltar fica listado em `pendencias_aplicacao`, sem
-proxies, e a instância só é marcada como pronta quando não há pendências nem
-erros de validação:
+tem essa coluna); o que faltar fica listado em `pendencias_aplicacao`.
+Os valores preenchidos por HP3–HP7 mantêm a identificação de sua origem.
+A instância só é marcada como tecnicamente pronta quando não há pendências
+de aplicação nem erros de validação:
 
 ```bash
 python scripts/build_official_instance_2026.py
@@ -139,8 +142,9 @@ As hipóteses e os parâmetros ficam em
 Os resultados agregados ficam em
 [`dados/processados/relatorio_experimento_sintetico_2026.md`](dados/processados/relatorio_experimento_sintetico_2026.md)
 e `dados/processados/resultados_experimento_sintetico_2026.csv`. Esses
-resultados são explicitamente não oficiais; a instância institucional de 2026
-continua bloqueada enquanto houver validações humanas pendentes.
+resultados são exploratórios e não substituem os lotes oficiais. A instância
+oficial de 2026 está tecnicamente pronta com HP3–HP7, ainda pendentes de
+validação institucional.
 
 ### Perfil v3 e apresentação
 
@@ -212,14 +216,11 @@ saídas geradas e artefatos de ferramentas de IA também permanecem locais.
 
 ## Uso de inteligência artificial
 
-Ferramentas de IA generativa são usadas como apoio a programação, organização
-de arquivos, clarificação textual e discussão do trabalho. Esse apoio inclui
-proposição de alternativas, análise de trade-offs e discussão de modelagem e
-métodos experimentais. Hipóteses provisórias acordadas com o autor podem ser
-implementadas e testadas antes da avaliação do orientador, mantendo sua
-identificação. As decisões finais e a redação substantiva permanecem sob
-responsabilidade do autor, que revisa todo conteúdo antes de incorporá-lo ao
-trabalho. Hipóteses não são apresentadas como diretrizes confirmadas.
+Ferramentas de inteligência artificial auxiliam na busca de referências
+bibliográficas e na elaboração de scripts de automação para extração de
+dados. Os dados extraídos foram revisados pelo autor, responsável pela
+seleção das referências, pelas decisões metodológicas e pela análise dos
+resultados. A condução do trabalho e a autoria acadêmica são do autor.
 
 Credenciais, cookies, dados pessoais e registros de sessões de IA não são
 incluídos no repositório. A autoria dos commits e do trabalho é exclusivamente

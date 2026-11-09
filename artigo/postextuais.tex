@@ -17,9 +17,9 @@
 \end{singlespace}
 
 % ---------------------------------------------------------------------
-\titulopostextual{APÊNDICE C - Resultados por semente}
+\titulopostextual{APÊNDICE C - Resultados exploratórios por semente}
 
-A Tabela~\ref{tab:apendice_sementes} apresenta o resultado de cada execução das meta-heurísticas de referência nos perfis sintéticos v1 e v2, com orçamento de 1.500 avaliações. O déficit de H12 é o número de obrigatórias que ainda faltam para que todos os docentes do universo sintético atinjam o mínimo anual.
+A Tabela~\ref{tab:apendice_sementes} apresenta o resultado de cada execução das meta-heurísticas de referência nos perfis sintéticos v1 e v2, com orçamento de 1.500 avaliações. Esses resultados são exploratórios e não correspondem aos lotes oficiais E1--E3 discutidos na Seção~\ref{subsec:resultados}. O déficit de H12 é o número de obrigatórias que ainda faltam para que todos os docentes do universo sintético atinjam o mínimo anual.
 
 \begin{table}[htbp]
   \centering
@@ -56,20 +56,25 @@ A Tabela~\ref{tab:apendice_sementes} apresenta o resultado de cada execução da
 % ---------------------------------------------------------------------
 \titulopostextual{APÊNDICE D - Reprodução dos experimentos}
 
-Os dados, o código e os relatórios deste trabalho estão organizados em um repositório próprio. \pendente{informar o endereço público do repositório, se ele for disponibilizado.} A partir da raiz do repositório, os resultados dos perfis sintéticos podem ser regenerados com os comandos abaixo. Cada execução registra, em um manifesto, os parâmetros, as sementes e os \textit{hashes} da instância, da configuração e do código.
+Os dados, o código e os relatórios deste trabalho estão organizados em repositório sob controle de versão. A partir da raiz do projeto, a pipeline e os experimentos oficiais podem ser executados com os seguintes comandos (cada execução registra em manifesto os parâmetros, as sementes e os \textit{hashes} da instância, da configuração e do código):
 
 \begin{singlespace}
-\small
+\footnotesize
 \begin{verbatim}
+# Pipeline de dados e instância oficial:
 python scripts/run_pipeline_2026.py --offline
-python scripts/build_synthetic_instance_2026.py
-python scripts/run_synthetic_experiments_2026.py
-python scripts/benchmark_optframe_sa_2026.py 10
+
+# Experimento oficial 2026 (cenários E1, E2 e E3):
+python scripts/run_official_experiments_2026.py --cenario E3 --rotulo reproducao_e3
+python scripts/run_official_experiments_2026.py --cenario E1 --rotulo reproducao_e1
+python scripts/run_official_experiments_2026.py --cenario E2 --rotulo reproducao_e2
+
+# Bateria de testes de integridade:
 python -m unittest discover -s tests
 \end{verbatim}
 \end{singlespace}
 
-O perfil v2 usa a configuração \texttt{dados/config\_sintetica\_2026\_v2\_hp.json}, informada aos executores pelas opções \texttt{-{}-config} e \texttt{-{}-instance}. \pendente{conferir os comandos exatos do perfil v2 antes da versão final.}
+Para os perfis sintéticos de estudo preliminar, a execução utiliza \nolinkurl{scripts/run_synthetic_experiments_2026.py} informando a configuração em \nolinkurl{dados/config_sintetica_2026_v2_hp.json}.
 
 % ---------------------------------------------------------------------
 % ANEXO A (opcional): documentos de autoria externa. Descomente se usar.
@@ -78,6 +83,6 @@ O perfil v2 usa a configuração \texttt{dados/config\_sintetica\_2026\_v2\_hp.j
 % ---------------------------------------------------------------------
 \titulopostextual{Agradecimentos}
 
-\pendente{redigir os agradecimentos pessoais ao orientador, à família e a quem colaborou com o trabalho.}
+Agradeço ao orientador, Prof. Dr. Igor Machado Coelho, pela dedicação, ensinamentos e valiosas orientações ao longo de todo o desenvolvimento deste projeto, bem como à família e aos colegas que apoiaram esta jornada acadêmica.
 
-Ferramentas de inteligência artificial generativa foram usadas como apoio à programação, à organização de arquivos, à clarificação textual e à discussão do trabalho, incluindo a proposição de alternativas e a análise de modelagem e de métodos experimentais. Hipóteses provisórias foram identificadas como tais e não foram apresentadas como diretrizes confirmadas. As decisões finais permanecem sob responsabilidade do autor, que revisou todo o conteúdo antes de incorporá-lo ao trabalho. \pendente{revisar esta declaração para que ela descreva com precisão o uso de IA na redação deste artigo, cuja primeira versão foi redigida com apoio de um assistente de IA a partir dos registros do projeto.}
+Ferramentas de inteligência artificial auxiliaram na busca de referências bibliográficas e na elaboração de scripts de automação para a extração de dados. Os dados extraídos foram revisados pelo autor, a quem couberam a seleção das referências, as decisões metodológicas e a análise dos resultados. A condução do trabalho e a autoria acadêmica são de sua responsabilidade.

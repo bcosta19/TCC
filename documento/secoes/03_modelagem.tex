@@ -1,7 +1,7 @@
 \section{Modelagem Matemática do Problema}
 \label{sec:modelagem}
 
-Esta seção formaliza o problema de atribuição de professores, horários e salas considerado no trabalho. As decisões ainda não fechadas são indicadas por marcadores explícitos para posterior preenchimento.
+Esta seção formaliza o problema de atribuição de professores, horários e salas considerado no trabalho, distinguindo as restrições conceituais de seu tratamento na instância oficial.
 
 \subsection{Premissas e decisões de modelagem}
 \label{subsec:premissas_modelagem}
@@ -10,7 +10,7 @@ O problema é tratado como uma variante de CB-CTT. A formulação de referência
 
 O horizonte reúne os semestres ímpar e par porque a carga anual de obrigatórias e o rodízio relacionam decisões dos dois semestres. Restrições de conflito por horário são verificadas separadamente em cada semestre.
 
-O modelo considera as grades de CC e SI. Professores e salas são recursos compartilhados. Uma disciplina comum às duas grades corresponde a uma turma única compartilhada, cursada por alunos dos dois cursos — na instância oficial de 2026 são 35 turmas dessa condição.
+O modelo considera as grades de CC e SI. Professores e salas são recursos compartilhados. Uma disciplina comum às duas grades corresponde a uma turma única compartilhada, cursada por alunos dos dois cursos --- na instância oficial de 2026 são 35 turmas dessa condição.
 
 As turmas são classificadas por dois eixos:
 \begin{enumerate}
@@ -35,6 +35,7 @@ O subconjunto $\mathcal{C}^{\mathrm{fix}}$ reúne turmas com horário dado, incl
     \item $\mathcal{K}=\{\mathrm{CC},\mathrm{SI}\}$: grades curriculares;
     \item $\mathcal{G}$: grupos curriculares; cada grupo está associado a uma grade e a um semestre;
     \item $\mathcal{M}_c$: encontros semanais da turma $c$.
+    \item $\mathcal{C}^{\mathrm{cot}}\subseteq\mathcal{C}^{\mathrm{IC}}$: as duas turmas com cotutoria fixa observada.
 \end{itemize}
 
 Mapeamentos e domínios:
@@ -64,7 +65,7 @@ Parâmetros principais:
 \subsection{Variáveis de decisão}
 \label{subsec:variaveis}
 
-Para turmas do IC:
+As variáveis de professor e sala se aplicam às turmas do IC; a variável de padrão abrange todas as turmas:
 \begin{align}
     x_{c,p} &= \begin{cases}1,&\text{se }c\text{ é atribuída a }p,\\0,&\text{caso contrário,}\end{cases}
     &&c\in\mathcal{C}^{\mathrm{IC}},\ p\in\mathcal{P}_c,\\
@@ -73,6 +74,7 @@ Para turmas do IC:
     z_{c,m,r} &= \begin{cases}1,&\text{se o encontro }m\text{ de }c\text{ usa }r,\\0,&\text{caso contrário,}\end{cases}
     &&c\in\mathcal{C}^{\mathrm{IC}},\ m\in\mathcal{M}_c,\ r\in\mathcal{R}_{c,m}.
 \end{align}
+Nas somas, toma-se $x_{c,p}=0$ para $p\notin\mathcal{P}_c$ e $z_{c,m,r}=0$ para $r\notin\mathcal{R}_{c,m}$.
 
 A ocupação da turma e do encontro em um slot é dada por:
 \begin{align}
@@ -88,8 +90,9 @@ Para turmas externas, professor e horário são parâmetros. Essas turmas entram
 \paragraph{(H1) Professor único.}
 \begin{equation}
     \sum_{p\in\mathcal{P}_c}x_{c,p}=1,
-    \qquad \forall c\in\mathcal{C}^{\mathrm{IC}}.
+    \qquad \forall c\in\mathcal{C}^{\mathrm{IC}}\setminus\mathcal{C}^{\mathrm{cot}}.
 \end{equation}
+Nas turmas de $\mathcal{C}^{\mathrm{cot}}$, os valores de $x_{c,p}$ são fixados nos dois docentes observados, como exceção à unicidade.
 
 \paragraph{(H2) Padrão único de horário.}
 \begin{equation}
@@ -127,10 +130,11 @@ O professor das turmas externas é o parâmetro $\bar p_c$ e não participa de $
 
 \paragraph{(H8) Ausência de choque curricular.}
 \begin{equation}
-    \sum_{c\in\mathcal{C}_g}u_{c,h}\leq1,
-    \qquad \forall g\in\mathcal{G},\ h\in\mathcal{H}.
+    u_{c,h}+u_{c',h}\leq1,
+    \quad \forall g\in\mathcal{G},\ c,c'\in\mathcal{C}_g:
+    \operatorname{cod}(c)\ne\operatorname{cod}(c'),\ h\in\mathcal{H}.
 \end{equation}
-Cada $g$ contém somente turmas do mesmo semestre. Turmas externas com horário fixo também participam de $\mathcal{C}_g$ quando pertencem ao período.
+Cada $g$ contém somente turmas do mesmo semestre, e $\operatorname{cod}(c)$ identifica a disciplina. Turmas externas com horário fixo também participam de $\mathcal{C}_g$ quando pertencem ao período. Seções de um mesmo código não conflitam entre si. O contador implementado elimina duplicatas de código, início e término em cada grupo, semestre e dia antes de contar as sobreposições entre códigos distintos.
 
 \paragraph{(H9) Compatibilidade de recursos.}
 \begin{equation}
@@ -142,8 +146,9 @@ A compatibilidade é tratada de forma estrita: encontros sem exigência de labor
 \begin{equation}
     z_{c,m,r}=0\quad\text{sempre que }n_c>\operatorname{cap}_r.
 \end{equation}
+Na instância oficial, essa proibição é relaxada: salas menores que a turma permanecem candidatas, e o excesso é avaliado no terceiro nível lexicográfico.
 
-\paragraph{(H11) Descanso entre jornadas.} Para cada semestre $\sigma$ e cada par $(h,h')$ de dias consecutivos que viole o descanso mínimo:
+\paragraph{(H11) Descanso entre jornadas.} Para cada semestre $\sigma$ e cada par $(h,h')$ de dias consecutivos que viole o descanso mínimo, fixado em 11 horas no avaliador:
 \begin{equation}
     \sum_{c\in\mathcal{C}^{\mathrm{IC}}:\,\sigma(c)=\sigma}x_{c,p}u_{c,h}
     +\sum_{c\in\mathcal{C}^{\mathrm{IC}}:\,\sigma(c)=\sigma}x_{c,p}u_{c,h'}\leq1,
@@ -174,11 +179,11 @@ A função objetivo conceitual é:
 
 Seus componentes são:
 \begin{itemize}
-    \item $\Phi_{\mathrm{pref}}=\sum_{c,p}\pi_p\operatorname{pref}_{p,c}x_{c,p}$: atendimento de preferências ponderado pela prioridade; na instância oficial $\pi_p=1$ para todos, pois a lista de prioridades da chefia não estava disponível;
+    \item $\Phi_{\mathrm{pref}}=\sum_{c\in\mathcal{C}^{\mathrm{IC}}\setminus\mathcal{C}^{\mathrm{cot}}}\sum_{p\in\mathcal{P}_c}\pi_p\operatorname{pref}_{p,c}x_{c,p}$: atendimento de preferências ponderado pela prioridade; o bônus não é computado nas turmas com cotutoria. Na instância oficial $\pi_p=1$ para todos, por decisão de retirar a prioridade docente do escopo;
     \item $\Phi_{\mathrm{dias}}$: número de combinações professor--semestre--dia com pelo menos uma aula;
-    \item $\Phi_{\mathrm{jan}}$: quantidade de slots ociosos entre aulas do mesmo professor no mesmo dia;
-    \item $\Phi_{\mathrm{cap}}=\sum_{c,m,r}z_{c,m,r}(\operatorname{cap}_r-n_c)$: desperdício de capacidade, quando H10 é satisfeita;
-    \item $\Phi_{\mathrm{rod}}$: repetição do professor na mesma disciplina entre os dois semestres do ano.
+    \item $\Phi_{\mathrm{jan}}$: soma, por professor, semestre e dia, das partes inteiras da duração de cada intervalo ocioso entre aulas dividida por duas horas;
+    \item $\Phi_{\mathrm{cap}}=\sum_{c,r}\max_{m\in\mathcal{M}_c}\{z_{c,m,r}\}\max\{0,\operatorname{cap}_r-n_c\}$: desperdício de capacidade, contado uma vez por par turma--sala, mesmo que a sala seja usada em vários encontros;
+    \item $\Phi_{\mathrm{rod}}$: repetição do professor na mesma disciplina entre os dois semestres do ano, calculada separadamente por valor do campo \texttt{curso} (CC, SI ou CC;SI).
 \end{itemize}
 
 \subsection{Avaliação implementada}
@@ -189,9 +194,9 @@ A implementação compara soluções pela chave lexicográfica
     \kappa(s)=\bigl(V_{\mathrm{hard}}(s),\ D_{\mathrm{H12}}(s),\ E_{\mathrm{cap}}(s),\ Z_1(s)\bigr),
     \label{eq:chave_lex}
 \end{equation}
-em que $V_{\mathrm{hard}}$ soma as violações das restrições fortes (choques de professor e de sala, conflitos curriculares, recursos incompatíveis e descanso insuficiente), $D_{\mathrm{H12}}$ é o déficit de carga anual $\sum_p\max\{0,\,3-L_p(s)\}$, $E_{\mathrm{cap}}$ é o excesso total de alunos acima da capacidade e $Z_1$ é a função objetivo~\eqref{eq:objetivo_doc} com pesos unitários e cada termo normalizado pelo valor do quadro observado. Para a regra de aceitação do SA, que exige um escalar, usa-se a energia
+em que $V_{\mathrm{hard}}$ soma as violações das restrições fortes (choques de professor e de sala, conflitos curriculares, recursos incompatíveis e descanso insuficiente), $D_{\mathrm{H12}}=\sum_{p\in\mathcal{P}^{\mathrm{H12}}}\max\{0,\,3-L_p(s)\}$ é o déficit de carga anual e $L_p(s)$ conta as turmas obrigatórias do IC atribuídas a $p$, sem duplicar as compartilhadas entre grades e com crédito integral para cada cotutor. O universo $\mathcal{P}^{\mathrm{H12}}$ contém 58 docentes na instância oficial, sob HP7. O excesso $E_{\mathrm{cap}}$ soma $\max\{0,n_c-\operatorname{cap}_r\}$ por par turma--sala utilizado. Por fim, $Z_1$ é a função objetivo~\eqref{eq:objetivo_doc} com pesos unitários e cada termo dividido pelo módulo do valor do quadro observado: quatro penalidades de $1$ e bônus de preferência de $-1$ dão $Z_1=3$ nesse quadro. Para os métodos nativos do OptFrame, que exigem um escalar, usa-se a energia
 \begin{equation}
     E(s)=10^9\,V_{\mathrm{hard}}(s)+10^6\,D_{\mathrm{H12}}(s)+10^3\,E_{\mathrm{cap}}(s)+Z_1(s),
     \label{eq:energia_busca}
 \end{equation}
-compatível com a ordem de $\kappa$. As restrições estruturais H1 a H5 são garantidas pela representação e pelos domínios dos movimentos, conferidas por uma validação estrutural independente em toda solução retornada.
+que atribui escalas distintas aos níveis, mas só equivale à ordem de $\kappa$ sob limites adequados para a variação dos níveis inferiores; os coeficientes, isoladamente, não garantem essa equivalência. O SA principal (\texttt{sa2}) decide a aceitação diretamente pelo primeiro nível alterado de $\kappa$, sem usar $E$. As restrições estruturais H1 a H5, com a exceção de cotutoria fixa em H1, são preservadas pela representação e pelos domínios dos movimentos, conferidas por uma validação estrutural independente em toda solução retornada.

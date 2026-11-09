@@ -18,6 +18,13 @@ Duas diretrizes do orientador (23/06/2026) ampliam o horizonte: o planejamento �
 
 Recomendação: tratar como **problema em estágios acoplados** no protótipo (horários majoritariamente fixos → professores → optativas → salas), com a metaheurística otimizando uma função objetivo ponderada que enxerga tudo. Isso é defensável no texto (decomposição clássica de timetabling) e viável no prazo.
 
+**Leitura do escopo atual:** as listas abaixo registram a formulação inicial.
+No perfil oficial de 2026, H10 (capacidade) e H12 (carga anual) são níveis
+lexicográficos após as violações fortes, e a prioridade docente é uniforme.
+Essas decisões e HP3–HP7 estão detalhadas em
+`anotacoes/hipoteses_provisorias_2026_10_10.md`; não confundir prontidão
+técnica com validação institucional.
+
 ### Restrições fortes (hard)
 - Matérias externas têm horário fixo imutável (ex.: Estruturas de Dados seg/qua);
 - Sem choque de professor (mesmo professor, mesmo horário);
@@ -59,7 +66,8 @@ Recomendação: tratar como **problema em estágios acoplados** no protótipo (h
   `dados/processados/experimento_oficial_2026/`): 5 algoritmos × 10 sementes
   por cenário, com resumo, metadados de máquina e curvas de convergência.
   Resultado central: E3 atinge os pisos (hard 4, déficit 28) com os dois SA;
-  sequenciar custa +2 de déficit e, na ordem SI→CC, +1 conflito curricular.
+  para esses métodos, sequenciar custa +2 de déficit mediano e, na ordem
+  SI→CC, +1 conflito curricular na mediana.
 - [x] Reescrita da monografia e do artigo sobre a instância oficial; montagem
   da apresentação de defesa (`apresentacao/main.tex`, beamer).
 
@@ -144,6 +152,6 @@ o piloto técnico não encerra a fase de experimentos acadêmicos.
 ## Riscos e mitigações
 
 - **Dados não chegarem** (planilha de setores, grade de SI etc.) → sintetizar dados plausíveis e documentar; o orientador explicitou que aderência perfeita à prática não é requisito.
-- **H12 apertar a alocação** (obrigar 3 obrigatórias/professor consome a folga usada por O1/O5) → H12 fica **hard, sem folga de contingência**: a oferta de obrigatórias é fixada pelas grades de CC/SI, não é o recurso escasso (no quadro 2023–2025, ~117–134 turmas/ano de ~45 disciplinas regulares contra ~40 permanentes ≈ 3 obrigatórias/prof/ano). Ver §6/H12 de `anotacoes/modelo_matematico_orientador.md`.
+- **H12 inviável no recorte de 2026** → a decisão de 10/10/2026 trata o déficit como segundo nível lexicográfico, sem ocultá-lo na soma suave. O piso estrutural adotado nos lotes oficiais é 28; validar o universo de docentes e as habilitações pode alterar esse limite. A estimativa preliminar baseada no quadro 2023–2025 não garante viabilidade da instância atual.
 - **Escopo grande demais** → o corte mínimo defensável é: professores + salas com horários fixos dados (sem otimizar horário). Optativas e rodízio são as primeiras features a cortar se apertar.
 - **pyoptframe limitar algo** → manter avaliador e moves em Python puro permite trocar o orquestrador (ex.: ILS manual) sem reescrever o modelo.

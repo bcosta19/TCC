@@ -32,10 +32,13 @@ busca.
 - Um movimento é decidido pelo **primeiro nível que muda**, na ordem
   (hard, déficit de H12, excesso de H10, soft). Se melhora, é aceito. Se piora
   num nível recozido na fase, é aceito com probabilidade exp(−Δ/T). Se piora
-  num nível não recozido, é rejeitado. **Hard e excesso nunca pioram.**
+  num nível não recozido, é rejeitado. **Hard nunca piora.** Uma piora no
+  excesso de H10 é rejeitada quando ele é o primeiro nível que muda;
+  pode ocorrer se a aceitação já tiver sido decidida em um nível anterior.
 - **Fase 1** (20% do orçamento): recoze o déficit de H12; o soft fica na
   temperatura inicial da fase 2, para não virar um passeio aleatório.
-- **Fase 2** (80%): recoze só o soft; os níveis de cima só podem melhorar.
+- **Fase 2** (80%): recoze só o soft; rejeita pioras quando o primeiro
+  nível que muda é hard, déficit ou excesso.
 - **Calibração** no início de cada execução: 200 movimentos aleatórios a
   partir da solução inicial. Para cada nível recozido, T₀ aceita a piora
   mediana com 50% de probabilidade e T_f com 1%: T = mediana / ln(1/χ). O
@@ -180,14 +183,18 @@ Fechamento do protocolo antes das sementes de avaliação. Código:
 `src/solve/scenarios.py`, `scripts/run_official_experiments_2026.py` e
 `scripts/plot_convergence_2026.py`.
 
-- **Cenários** (`--cenario E1|E2|E3`, padrão E3): E1 otimiza primeiro o que é
-  exclusivo de CC (só os grupos curriculares de CC contam em H8 e as turmas
-  exclusivas de SI ficam congeladas), depois otimiza o restante com as duas
-  grades ativas e as decisões da etapa 1 congeladas; E2 é simétrico. As
-  turmas compartilhadas (`CC;SI`) são decisões físicas únicas, livres nas
-  duas etapas. O orçamento é dividido meio a meio entre as etapas
-  (`cenarios.fracao_etapa1 = 0,5`): 50 mil avaliações por etapa nos
-  algoritmos de referência e metade do tempo por etapa nos nativos.
+- **Cenários** (`--cenario E1|E2|E3`, padrão E3): E1 otimiza primeiro as
+  turmas que atendem CC, incluindo as compartilhadas (só os grupos de CC
+  contam em H8 e as turmas exclusivas de SI ficam congeladas). Na segunda
+  etapa, as duas grades ficam ativas em H8, mas só as turmas exclusivas de
+  SI podem mudar; todas as turmas que atendem CC ficam congeladas.
+  E2 é simétrico. As compartilhadas (`CC;SI`) são decisões físicas únicas,
+  livres apenas na primeira etapa. Esta descrição corresponde ao código e
+  aos manifestos dos lotes preservados; corrige a descrição anterior de que
+  seriam livres nas duas etapas, sem alterar os experimentos.
+  O orçamento é dividido meio a meio (`cenarios.fracao_etapa1 = 0,5`):
+  50 mil avaliações por etapa nos algoritmos de referência e metade do
+  tempo por etapa nos nativos.
 - **Tempo dos nativos:** cada lote roda em duas passadas — primeiro os
   algoritmos com orçamento por avaliações, depois os do pyoptframe com
   `segundos` = mediana das durações do `sa2` naquele lote. Assim o orçamento
@@ -233,5 +240,7 @@ Resumo das medianas (nível hard / déficit H12 / suave; piso = 4 / 28):
   hard 5 na mediana.
 - **E2**: todos com hard 5 na mediana (conflito extra em CC) e déficit 30–31.
 
-Leituras: os dois SA atingem os pisos com regularidade só em E3; sequenciar
-custa +2 de déficit mediano e, na ordem SI→CC, +1 conflito curricular.
+Leituras: os dois SA atingem os pisos com regularidade só em E3. Para esses
+dois métodos, sequenciar custa +2 de déficit mediano e, na ordem SI→CC,
++1 conflito curricular na mediana. Isso não é uma diferença uniforme para
+todos os algoritmos nem uma garantia para outras instâncias.

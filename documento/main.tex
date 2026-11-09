@@ -38,7 +38,7 @@
     {\large \textbf{INSTITUTO DE COMPUTAÇÃO}}\\[0.2cm]
     {\large \textbf{DEPARTAMENTO DE CIÊNCIA DA COMPUTAÇÃO}}\\[4cm]
 
-    {\large \textbf{NOME DO ALUNO}}\\[3.5cm]
+    {\large \textbf{Bruno Costa dos Passos}}\\[3.5cm]
 
     {\Large \textbf{Metaheurísticas Aplicadas à Alocação de Horários e Salas de Aula no Instituto de Computação da UFF}}\\[4cm]
 
@@ -52,7 +52,7 @@
 \newpage
 
 \begin{center}
-    {\large \textbf{NOME DO ALUNO}}\\[3cm]
+    {\large \textbf{Bruno Costa dos Passos}}\\[3cm]
     {\Large \textbf{Metaheurísticas Aplicadas à Alocação de Horários e Salas de Aula no Instituto de Computação da UFF}}\\[3cm]
 \end{center}
 
@@ -79,7 +79,7 @@
 \end{center}
 \vspace{0.5cm}
 
-A elaboração de quadros de horários universitários envolve decisões combinatórias sobre turmas, professores, períodos e salas, sujeitas a restrições de viabilidade e critérios de qualidade potencialmente conflitantes. Este trabalho aborda o problema de atribuição de professores, horários e salas no Instituto de Computação da Universidade Federal Fluminense (IC/UFF). O modelo considera um horizonte anual, as grades curriculares de Ciência da Computação e Sistemas de Informação, turmas compartilhadas e a alocação de sala por encontro. A abordagem computacional prevê componentes de representação, avaliação e vizinhança e o emprego de metaheurísticas por meio do \textit{pyoptframe}. Uma pipeline de dados foi construída a partir dos quadros de horários e das grades curriculares. \pendente{completar o resumo com as instâncias definitivas, os algoritmos comparados e os principais resultados experimentais.}
+A elaboração anual de quadros de horários universitários exige decidir, de forma coordenada, quem ministra cada turma, em que horário ela ocorre e em que sala acontece cada encontro semanal. Este trabalho aborda esse problema no Instituto de Computação da Universidade Federal Fluminense (IC/UFF). O problema é modelado como uma variante do \textit{Curriculum-Based Course Timetabling}, com atribuição de professores, horizonte anual, grades de Ciência da Computação e Sistemas de Informação, turmas compartilhadas e regras locais, como a carga mínima anual de três disciplinas obrigatórias por docente. Uma pipeline reprodutível extrai, audita e integra os quadros de horários de 2026 e as grades curriculares, resultando em uma instância com 217 turmas físicas, 392 encontros semanais e 22 salas. Sobre essa base, foram implementados um avaliador lexicográfico decomposto por critério, movimentos integrados de professor, horário e sala, uma melhoria gulosa e três meta-heurísticas de referência --- \textit{Simulated Annealing} (SA), \textit{Iterated Local Search} e \textit{Variable Neighborhood Search} ---, comparadas aos métodos nativos \textit{BasicSimulatedAnnealing} e \textit{ILSLevels} do pyoptframe. No cenário conjunto, o SA de referência atingiu, nas dez sementes, os pisos estruturais de 4 violações fortes e de 28 no déficit de carga anual, ante 15 e 48 na grade observada. O SA nativo atingiu o piso de violações fortes nas dez execuções e o de déficit em oito, com cerca de 40\% menos avaliações na mediana e o menor custo suave mediano. Para os dois métodos de SA, os cenários de planejamento sequencial apresentaram, em relação ao cenário conjunto, duas unidades a mais de déficit anual mediano e, na ordem SI--CC, um conflito curricular a mais na mediana. Esses resultados favorecem o planejamento conjunto nas condições estudadas. Os dados institucionais ainda não validados foram completados por hipóteses documentadas e identificadas na instância.
 
 \vspace{0.5cm}
 \noindent \textbf{Palavras-chave}: Timetabling Universitário, Metaheurísticas, OptFrame, Alocação de Salas, Otimização Combinatória.
@@ -91,7 +91,7 @@ A elaboração de quadros de horários universitários envolve decisões combina
 \end{center}
 \vspace{0.5cm}
 
-University course timetabling involves combinatorial decisions concerning classes, instructors, periods, and rooms, subject to feasibility constraints and potentially conflicting quality criteria. This work addresses the assignment of instructors, times, and rooms at the Institute of Computing of Fluminense Federal University (IC/UFF). The model considers an annual planning horizon, the Computer Science and Information Systems curricula, shared classes, and room assignment per class meeting. The computational approach is designed around representation, evaluation, and neighborhood components and the use of metaheuristics through \textit{pyoptframe}. A data pipeline was built from historical timetables and curriculum data. \textbf{[PENDING: complete the abstract with the final instances, compared algorithms, and main experimental results.]}
+Building a university timetable every year requires deciding, in a coordinated way, who teaches each class, when it takes place, and in which room each weekly meeting happens. This work addresses this problem at the Institute of Computing of Fluminense Federal University (IC/UFF). The problem is modeled as a variant of Curriculum-Based Course Timetabling that includes teacher assignment, an annual planning horizon, the Computer Science and Information Systems curricula, shared classes, and local rules such as a minimum annual load of three mandatory courses per teacher. A reproducible pipeline extracts, audits, and integrates the 2026 timetables and curricula, yielding an instance with 217 physical classes, 392 weekly meetings, and 22 rooms. On top of this data, the work implements a lexicographic evaluator decomposed by criterion, integrated teacher, timeslot, and room moves, a greedy improvement step, and three reference metaheuristics --- Simulated Annealing (SA), Iterated Local Search, and Variable Neighborhood Search ---, compared against the native BasicSimulatedAnnealing and ILSLevels methods of pyoptframe. In the joint scenario, the reference SA reached the structural floors of 4 hard violations and 28 in annual workload deficit in all ten runs, compared with 15 and 48 in the observed timetable. The native SA reached the hard-violation floor in all ten runs and the deficit floor in eight, using about 40\% fewer evaluations on median and achieving the lowest median soft cost. For both SA methods, sequential planning yielded two additional units of median annual workload deficit relative to joint planning and, in the SI--CC order, one additional median curriculum conflict. These results favor joint planning under the conditions studied. Institutional data not yet validated was completed by documented assumptions identified in the instance.
 
 \vspace{0.5cm}
 \noindent \textbf{Keywords}: University Course Timetabling, Metaheuristics, OptFrame, Room Allocation, Combinatorial Optimization.

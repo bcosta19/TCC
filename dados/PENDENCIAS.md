@@ -44,4 +44,4 @@ Execute a pipeline completa com:
 ```bash
 python scripts/run_pipeline_2026.py --offline
 ```
-Ela executa a cadeia completa de extração, auditoria, construção da instância e geração das tabelas de revisão. A instância `instancia_2026_cc_si.json` permanece marcada com `pronta_para_experimento=false` até que as decisões humanas pendentes sejam validadas via `check_readiness_2026.py`.
+Ela executa a cadeia completa de extração, auditoria, construção da instância e geração das tabelas de revisão. A instância intermediária `instancia_2026_cc_si.json` e o relatório de pendências não devem ser confundidos com a saída final `instancia_oficial_2026.json`: esta aplica as decisões das tabelas e está tecnicamente pronta com as hipóteses HP3–HP7 identificadas. Essa prontidão permite executar os experimentos, mas não encerra a validação institucional dos dados listados acima.

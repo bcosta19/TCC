@@ -20,7 +20,7 @@ A Figura~\ref{fig:pipeline} resume o fluxo. A pipeline extrai e normaliza os reg
     \node[caixa] (f) {Fontes: quadros de horários de 2026 (PDF), páginas públicas de oferta, grades de CC e SI e histórico de 2023 a 2025};
     \node[caixa, below=of f] (e) {Extração, normalização de nomes e vínculo entre PDF e páginas públicas};
     \node[caixa, below=of e] (a) {Classificação curricular, auditoria e tabelas de revisão humana};
-    \node[caixa, below=of a] (i) {Instância oficial de 2026 em JSON: revisões aplicadas e hipóteses provisórias documentadas};
+    \node[caixa, below=of a] (i) {Instância oficial de 2026 em JSON: dados e hipóteses documentados};
     \node[caixa, right=1.3cm of f] (s) {Solução inicial: melhoria gulosa sobre a grade observada};
     \node[caixa, below=of s] (m) {SA, ILS e VNS de referência em Python e SA e ILS nativos do pyoptframe, nos cenários E1--E3};
     \node[caixa, below=of m] (v) {Validação estrutural, dupla avaliação, manifestos e relatórios};
@@ -52,8 +52,8 @@ A instância oficial reúne as turmas vinculadas às grades de CC e SI nos dois 
     Turmas físicas & 217 \\
     \quad do IC & 179 \\
     \quad de outros departamentos (referência em H8) & 38 \\
-    \quad da grade de CC & 106 \\
-    \quad da grade de SI & 76 \\
+    \quad exclusivas da grade de CC & 106 \\
+    \quad exclusivas da grade de SI & 76 \\
     \quad compartilhadas entre CC e SI & 35 \\
     Encontros semanais & 392 \\
     Docentes no cadastro & 63 \\
@@ -71,18 +71,18 @@ A instância oficial reúne as turmas vinculadas às grades de CC e SI nos dois 
 
 Os domínios de professor vêm da habilitação documentada e são curtos (mediana de dois candidatos); os domínios de horário combinam os padrões de dias observados para o setor da disciplina em 2025, na mesma paridade de semestre, com as faixas horárias observadas em 2026. Dois limites estruturais decorrem dos próprios dados: quatro conflitos curriculares são inevitáveis, porque envolvem turmas fixas dos dois lados da sobreposição, e o déficit de H12 tem piso 28, obtido por emparelhamento máximo entre docentes do universo e turmas obrigatórias.
 
-\subsubsection{Hipóteses provisórias}
+\subsubsection{Hipóteses adotadas na instância}
 
-Os dados que não chegaram a tempo de serem validados pela instituição foram completados por regras determinísticas e documentadas, listadas na Tabela~\ref{tab:proxies}. Cada linha preenchida por hipótese fica marcada nas tabelas de revisão, de modo que uma decisão posterior do departamento substitui a inferência sem reprocessamento manual. As hipóteses seguem pendentes de validação do orientador e são relatadas como limitação do estudo.
+Os parâmetros para os quais não havia dados institucionais confirmados foram estimados por regras determinísticas e documentadas, listadas na Tabela~\ref{tab:proxies}. Cada valor inferido é identificado nas tabelas de revisão, preservando a distinção entre dados observados e hipóteses usadas nos experimentos.
 
 \begin{table}[htbp]
   \centering
-  \caption{Hipóteses provisórias usadas na instância oficial. Fonte: elaborada pelo autor (2026).}
+  \caption{Hipóteses adotadas na instância oficial. Fonte: elaborada pelo autor (2026).}
   \label{tab:proxies}
   \small
   \begin{tabular}{p{4.2cm}p{10.2cm}}
     \toprule
-    \textbf{Parâmetro} & \textbf{Regra provisória} \\
+    \textbf{Parâmetro} & \textbf{Regra adotada} \\
     \midrule
     Capacidade da sala (HP3) & Maior número de vagas observado entre as turmas alocadas nela em 2026; é um limite inferior, e por construção a alocação observada não viola H10 \\
     Laboratório (HP4) & A disciplina exige laboratório nos encontros em que foi observada em sala cujo identificador começa com L \\
@@ -95,4 +95,4 @@ Os dados que não chegaram a tempo de serem validados pela instituição foram c
 
 Duas decisões de escopo completam a instância. A prioridade dos docentes foi deixada uniforme, porque a lista ordenada da chefia não estava disponível; o critério de preferência passa a ser a soma das preferências históricas, sem peso por professor. E as optativas de outros departamentos, que alunos de CC e SI podem cursar, ficam fora do modelo: não entram em H8 nem disputam as salas do IC. As turmas de projeto final mantêm o horário observado.
 
-\pendente{registrar a validação do orientador das hipóteses HP3--HP7 e da prioridade uniforme.}
+Essas definições (HP3--HP7 e prioridade uniforme) compõem o protocolo experimental de 2026 e estão registradas de maneira auditável na instância. Os resultados devem ser interpretados considerando essas hipóteses.

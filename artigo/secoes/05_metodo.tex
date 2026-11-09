@@ -14,7 +14,7 @@ Foram implementados três tipos de movimento, correspondentes às três decisõe
 \begin{enumerate}
   \item \textbf{professor}: atribui a uma turma do IC outro professor do seu domínio de habilitados; o movimento só se aplica a turmas com um único professor, sem professor fixo e com mais de um candidato;
   \item \textbf{horário}: substitui o padrão de uma turma com horário variável por outro padrão do seu domínio, com o mesmo número de encontros;
-  \item \textbf{sala}: troca a sala de um encontro por outra sala compatível em capacidade e em exigência de laboratório.
+  \item \textbf{sala}: troca a sala de um encontro por outra compatível com a exigência de laboratório; na instância oficial, H10 relaxada permite também salas menores que a turma, com excesso avaliado separadamente.
 \end{enumerate}
 
 A cada passo, sorteia-se de maneira uniforme um tipo de movimento entre os disponíveis e, em seguida, a turma, o encontro e o novo valor. Todo movimento devolve uma operação de desfazer que restaura exatamente o estado anterior. Isso evita copiar a solução inteira a cada vizinho avaliado, e a reversibilidade é verificada por testes automatizados para os três tipos. A avaliação, porém, ainda recalcula todos os critérios a cada movimento, sem avaliação incremental.
@@ -27,7 +27,7 @@ A busca parte da grade observada, e não de uma solução construída do zero. U
 
 As três meta-heurísticas de referência foram implementadas em Python sobre os mesmos movimentos e o mesmo avaliador. Todas recebem a mesma solução inicial e o mesmo orçamento, medido em número de avaliações, e retornam a melhor solução encontrada segundo $\kappa$.
 
-O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:sa}). Um movimento é decidido pelo primeiro nível de $\kappa$ em que a solução muda: se melhora, é aceito; se piora em um nível recozido na fase corrente, é aceito com probabilidade $\exp(-\Delta/T)$, calculada na escala daquele nível; se piora em um nível não recozido, é rejeitado. Violações fortes e excesso de capacidade nunca pioram. A fase~1 (20\% do orçamento) recoze o déficit de H12, com o soft mantido na temperatura inicial da fase~2 para não degenerar em passeio aleatório; a fase~2 (80\%) recoze apenas o soft. No início de cada execução, 200 movimentos aleatórios calibram as temperaturas de cada nível recozido: $T_0$ aceita a piora mediana com probabilidade 50\% e $T_f$ com 1\%, com resfriamento geométrico entre elas ao longo da fase. As avaliações da calibração contam no orçamento.
+O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:sa}). Um movimento é decidido pelo primeiro nível de $\kappa$ em que a solução muda: se melhora, é aceito; se piora em um nível recozido na fase corrente, é aceito com probabilidade $\exp(-\Delta/T)$, calculada na escala daquele nível; se piora em um nível não recozido, é rejeitado. Violações fortes nunca pioram; o excesso de capacidade não pode piorar quando os níveis anteriores permanecem iguais, mas pode aumentar quando a aceitação é decidida por um nível anterior. A fase~1 (20\% do orçamento restante após a calibração) recoze o déficit de H12, com o soft mantido na temperatura inicial da fase~2 para não degenerar em passeio aleatório; a fase~2 (80\%) recoze apenas o soft. No início de cada execução, 200 movimentos aleatórios calibram as temperaturas de cada nível recozido: $T_0$ aceita a piora mediana com probabilidade 50\% e $T_f$ com 1\%, com resfriamento geométrico entre elas ao longo da fase. As avaliações da calibração contam no orçamento.
 
 \begin{algorithm}[htbp]
   \DontPrintSemicolon
@@ -40,7 +40,7 @@ O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:
       sortear um tipo de movimento disponível e um movimento $m$ desse tipo\;
       aplicar $m$ a $s$, obtendo $s'$, e avaliar $s'$\;
       $\ell\gets$ primeiro nível de $\kappa$ em que $s'$ difere de $s$\;
-      \eIf{$s'$ não piora em $\ell$}{
+      \eIf{$\kappa(s')=\kappa(s)$ ou $s'$ melhora em $\ell$}{
         $s\gets s'$\;
         \lIf{$\kappa(s)<\kappa(s^*)$}{$s^*\gets s$}
       }{
@@ -50,7 +50,7 @@ O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:
           desfazer $m$\;
         }
       }
-      atualizar $T_\ell$ pelo resfriamento geométrico da fase\;
+      atualizar as temperaturas conforme o passo da fase, com resfriamento geométrico nos níveis recozidos\;
     }
   }
   \Return{$s^*$}\;
@@ -58,13 +58,13 @@ O SA principal é uma variante lexicográfica em duas fases (Algoritmo~\ref{alg:
   \label{alg:sa}
 \end{algorithm}
 
-O ILS aplica à melhor solução uma perturbação de três movimentos aleatórios e, em seguida, uma busca local aleatória de até 30 tentativas, que só aceita movimentos de melhora. O resultado substitui a melhor solução apenas quando é melhor segundo $\kappa$. O VNS ordena as vizinhanças em professor, horário e sala. Na vizinhança $k$, a agitação aplica $k+1$ movimentos aleatórios daquele tipo, seguida da mesma busca local. Se houver melhora, a busca retorna à primeira vizinhança; caso contrário, passa à seguinte.
+O ILS aplica à melhor solução uma perturbação de três movimentos aleatórios e, em seguida, uma busca local aleatória de até 30 tentativas, que só aceita movimentos de melhora. O resultado substitui a melhor solução apenas quando é melhor segundo $\kappa$. O VNS ordena as vizinhanças disponíveis em professor, horário e sala, com índice $k$ começando em zero. Na vizinhança $k$, a agitação aplica $k+1$ movimentos aleatórios daquele tipo, seguida da mesma busca local. Se houver melhora, a busca retorna à primeira vizinhança; caso contrário, passa à seguinte, retornando à primeira após a última.
 
 \subsubsection{Integração com o pyoptframe}
 
 A integração reaproveita a representação, o avaliador e os movimentos já descritos. Um adaptador registra no motor do pyoptframe a solução, o problema, o construtivo e a função de minimização, além de uma classe única de movimento e uma estrutura de vizinhança. A função de minimização retorna a energia $E$ da Equação~\eqref{eq:energia}. Como o motor copia a solução a cada passo, o adaptador substitui a cópia profunda completa por uma cópia seletiva, que duplica apenas os campos alterados pelos movimentos; na instância oficial, o custo da cópia caiu de cerca de seis avaliações para menos de um décimo dela.
 
-Dois métodos nativos entram no protocolo. O primeiro é o \textit{BasicSimulatedAnnealing}, com $T_0$ e $T_f$ calibrados no nível soft como no SA de referência — na escala de $E$, pioras nos níveis superiores são praticamente sempre rejeitadas. O resfriamento é planejado a partir da vazão medida por uma sondagem do próprio método (2\% do tempo, descartada), de modo que $T_f$ seja atingida em 75\% das avaliações previstas. O segundo é o \textit{ILSLevels}, com perturbação que aplica $\ell+2$ movimentos no nível $\ell$, descida aleatória de até 30 tentativas sem melhora, 100 iterações sem melhora por nível e nível máximo 3; enquanto houver tempo, o método é reiniciado a partir da melhor solução. Ambos param por tempo: a duração mediana do SA de referência medida no próprio lote de execução, na mesma máquina e com o mesmo número de processos, de modo que o orçamento por tempo seja comparável ao orçamento por avaliações dos demais. O número de avaliações realizadas é registrado.
+Dois métodos nativos entram no protocolo. O primeiro é o \textit{BasicSimulatedAnnealing}, com $T_0$ e $T_f$ calibrados no nível soft como no SA de referência --- na escala de $E$, pioras nos níveis superiores são praticamente sempre rejeitadas. O resfriamento é planejado a partir da vazão medida por uma sondagem do próprio método (2\% do tempo, descartada), de modo que $T_f$ seja atingida em 75\% das avaliações previstas. O segundo é o \textit{ILSLevels}, com perturbação que aplica $\ell+2$ movimentos no nível $\ell$, descida aleatória de até 30 tentativas sem melhora, 100 iterações sem melhora por nível e nível máximo 3; enquanto houver tempo, o método é reiniciado a partir da melhor solução. Ambos param por tempo: a duração mediana do SA de referência medida no próprio lote de execução, na mesma máquina e com o mesmo número de processos, de modo que o orçamento por tempo seja comparável ao orçamento por avaliações dos demais. O número de avaliações realizadas é registrado.
 
 Os métodos \textit{BasicILS}, \textit{BasicVNS}, \textit{RVNS} e \textit{GVNS} da versão 5.1.0 encerram o processo com falha de segmentação no código nativo e ficaram fora do estudo. A semente controla o sorteio de movimentos feito em Python, mas o gerador de números aleatórios interno do motor não é configurado pelo adaptador. Assim, o fluxo é rastreável, mas a repetição exata de uma execução nativa não é garantida.
 

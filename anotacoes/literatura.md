@@ -1,6 +1,6 @@
 # Referências bibliográficas e literatura do TCC
 
-Este arquivo registra referências verificadas para a fundamentação do trabalho. As entradas BibTeX correspondentes estão em `referencias/referencias.bib` e `documento/referencias.bib`.
+Este arquivo registra referências verificadas para a fundamentação do trabalho. As entradas BibTeX correspondentes estão em `referencias/referencias.bib` e `artigo/referencias.bib`.
 
 ## Critério de revisão
 
@@ -100,7 +100,7 @@ Trabalho posterior sobre o histórico e microbenchmarks do OptFrame.
 Bindings Python para o OptFrame Functional Core. O repositório consultado informa a versão 5.1.0 e autoria de Igor Machado Coelho.
 
 - Repositório: <https://github.com/optframe/pyoptframe>.
-- Situação no TCC: os protótipos de estudo usam pyoptframe, mas o código atual em `src/` ainda é um solver manual em Python e precisa ser integrado ao framework.
+- Situação no TCC: o núcleo em Python está integrado aos métodos nativos BasicSA e ILSLevels; ambos participaram dos experimentos oficiais de 2026.
 
 ---
 
@@ -119,3 +119,22 @@ era, na realidade, o artigo de Michael W. Carter (1989), *A Lagrangian
 Relaxation Approach to the Classroom Assignment Problem*. O arquivo foi
 retirado do repositório para evitar redistribuição de material bibliográfico e
 para não ser confundido com uma resolução da UFF.
+
+## 5. Correções bibliográficas da revisão de 08/11/2026
+
+- A entrada `santos2012integer` trazia título, autoria, páginas e DOI não
+  confirmados; o DOI `10.1007/s10479-011-0937-2` retornou 404 tanto no
+  resolvedor quanto no Crossref. Foi substituída por `santos2012strong`,
+  com a descrição limitada ao resumo editorial de **Santos, Uchoa, Ochi e
+  Maculan**, *Strong bounds with cut and column generation for class-teacher
+  timetabling*, **Annals of Operations Research 194, 399–412 (2012)**.
+  Fonte: <https://doi.org/10.1007/s10479-010-0709-y>.
+- A entrada atribuída a Andrade, Scaraficci e Santos (2012), *Geração de
+  grades de horários universitários utilizando programação inteira 0-1*,
+  não foi localizada no sumário completo do evento indicado. As páginas
+  837–848 citadas pertencem a trabalhos de DEA, não de horários. A entrada
+  e a afirmação sobre uma aplicação na UFOP foram retiradas do artigo;
+  reinseri-las exige obter e conferir o documento original.
+  Fonte: <http://www.din.uem.br/sbpo/sbpo2012/sumario/sumario.html>.
+- Os metadados de Carter (1989), DOI `10.1080/03155986.1989.11732094`,
+  foram confirmados no Crossref.

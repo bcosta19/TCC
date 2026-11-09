@@ -46,6 +46,7 @@ Sejam $\mathcal{C}$ o conjunto de turmas do ano, particionado em turmas do IC ($
   \item $\mathcal{M}_c$: encontros semanais da turma $c$;
   \item $\mathcal{G}$: grupos curriculares, cada um associado a uma grade, a um período e a um semestre, com turmas $\mathcal{C}_g\subseteq\mathcal{C}$.
 \end{itemize}
+Denota-se por $\mathcal{C}^{\mathrm{cot}}\subseteq\mathcal{C}^{\mathrm{IC}}$ o conjunto das duas turmas com cotutoria fixa observada.
 
 Os domínios são $\mathcal{P}_c\subseteq\mathcal{P}$, professores habilitados para $c$; $\mathcal{Q}_c\subseteq\mathcal{Q}$, padrões admissíveis para $c$, unitário se $c\in\mathcal{C}^{\mathrm{fix}}$; e $\mathcal{R}_{c,m}\subseteq\mathcal{R}$, salas admissíveis para o encontro $m$. Os parâmetros principais são o número de vagas $n_c$, a capacidade $\operatorname{cap}_r$, os indicadores de exigência de laboratório $\rho_{c,m}$ e de sala laboratório $\ell_r$, a preferência $\operatorname{pref}_{p,c}\in[0,1]$, a prioridade $\pi_p\in[0,1]$, o padrão fixo $\bar q_c$ e o descanso mínimo entre jornadas $\operatorname{desc}_{\min}$. O parâmetro $a_{c,m,h,q}\in\{0,1\}$ indica se o encontro $m$ de $c$ ocupa o \textit{slot} $h$ quando o padrão $q$ é escolhido.
 
@@ -55,6 +56,7 @@ As variáveis de decisão são binárias:
   y_{c,q}&=1 \text{ se a turma } c \text{ recebe o padrão } q, && c\in\mathcal{C},\ q\in\mathcal{Q}_c,\\
   z_{c,m,r}&=1 \text{ se o encontro } m \text{ de } c \text{ ocorre na sala } r, && c\in\mathcal{C}^{\mathrm{IC}},\ m\in\mathcal{M}_c,\ r\in\mathcal{R}_{c,m}.
 \end{align}
+Nas somas, toma-se $x_{c,p}=0$ para $p\notin\mathcal{P}_c$ e $z_{c,m,r}=0$ para $r\notin\mathcal{R}_{c,m}$.
 A ocupação de um \textit{slot} pela turma e pelo encontro é dada por
 \begin{equation}
   u_{c,h}=\sum_{q\in\mathcal{Q}_c:\,h\in H_q} y_{c,q},
@@ -64,22 +66,23 @@ A ocupação de um \textit{slot} pela turma e pelo encontro é dada por
 
 \subsubsection{Restrições fortes}
 
-As restrições estruturais garantem um professor por turma do IC, um padrão de horário por turma, uma sala por encontro e o respeito aos horários fixos:
+As restrições estruturais garantem um professor por turma do IC sem cotutoria, um padrão de horário por turma, uma sala por encontro e o respeito aos horários fixos:
 \begin{align}
-  \sum_{p\in\mathcal{P}_c} x_{c,p} &= 1, && \forall c\in\mathcal{C}^{\mathrm{IC}}, \tag{H1}\\
+  \sum_{p\in\mathcal{P}_c} x_{c,p} &= 1, && \forall c\in\mathcal{C}^{\mathrm{IC}}\setminus\mathcal{C}^{\mathrm{cot}}, \tag{H1}\\
   \sum_{q\in\mathcal{Q}_c} y_{c,q} &= 1, && \forall c\in\mathcal{C}, \tag{H2}\\
   \sum_{r\in\mathcal{R}_{c,m}} z_{c,m,r} &= 1, && \forall c\in\mathcal{C}^{\mathrm{IC}},\ m\in\mathcal{M}_c, \tag{H3}\\
   y_{c,\bar q_c} &= 1, && \forall c\in\mathcal{C}^{\mathrm{fix}}. \tag{H4}
 \end{align}
+Para $c\in\mathcal{C}^{\mathrm{cot}}$, os valores de $x_{c,p}$ são fixados nos dois docentes observados, e não obedecem à unicidade de H1.
 A restrição de setor (H5) é imposta no domínio: para uma turma do IC com horário variável, $\mathcal{Q}_c$ contém apenas padrões cujos dias pertencem aos dias autorizados para o setor da disciplina.
 
 As restrições de conflito valem para cada semestre $\sigma$. Um professor não ministra duas turmas no mesmo \textit{slot} (H6), uma sala não recebe dois encontros simultâneos (H7) e turmas de um mesmo grupo curricular não se sobrepõem (H8):
 \begin{align}
   \sum_{c\in\mathcal{C}^{\mathrm{IC}}\cap\mathcal{C}_\sigma} x_{c,p}\,u_{c,h} &\leq 1, && \forall p\in\mathcal{P},\ h\in\mathcal{H},\ \sigma, \tag{H6}\\
   \sum_{c\in\mathcal{C}^{\mathrm{IC}}\cap\mathcal{C}_\sigma}\ \sum_{m\in\mathcal{M}_c} z_{c,m,r}\,v_{c,m,h} &\leq 1, && \forall r\in\mathcal{R},\ h\in\mathcal{H},\ \sigma, \tag{H7}\\
-  \sum_{c\in\mathcal{C}_g} u_{c,h} &\leq 1, && \forall g\in\mathcal{G},\ h\in\mathcal{H}. \tag{H8}
+  u_{c,h}+u_{c',h} &\leq 1, && \forall g\in\mathcal{G},\ c,c'\in\mathcal{C}_g:\operatorname{cod}(c)\ne\operatorname{cod}(c'),\ h\in\mathcal{H}. \tag{H8}
 \end{align}
-Em H8, cada grupo contém apenas turmas do mesmo semestre, e as turmas de outros departamentos também participam, pois bloqueiam o horário dos alunos.
+Em H8, $\operatorname{cod}(c)$ é o código da disciplina. Cada grupo contém apenas turmas do mesmo semestre, e as turmas de outros departamentos também participam, pois bloqueiam o horário dos alunos. Seções de um mesmo código não conflitam entre si.
 
 As restrições de recursos e capacidade (H9 e H10) restringem as salas admissíveis. A restrição de descanso (H11) proíbe que um professor lecione em dois \textit{slots} $(h,h')$ de dias consecutivos cujo intervalo seja menor que $\operatorname{desc}_{\min}$. Por fim, a carga anual (H12) exige ao menos três turmas obrigatórias do IC por professor do universo $\mathcal{P}^{\mathrm{H12}}$, somando os dois semestres:
 \begin{align}
@@ -93,9 +96,7 @@ As restrições de recursos e capacidade (H9 e H10) restringem as salas admissí
 \end{align}
 em que $\mathcal{V}$ é o conjunto de pares de \textit{slots} que violam o descanso mínimo. No protótipo, a compatibilidade de recursos é estrita: encontros sem exigência de laboratório também não ocupam laboratórios. As expressões H6, H7 e H11 contêm produtos de variáveis binárias apenas para apresentar a lógica de forma compacta; uma versão em programação linear inteira exigiria a linearização usual desses produtos.
 
-Na instância oficial usada nos experimentos, H8 e H11 permanecem fortes, enquanto H10 e H12 são tratadas como níveis lexicográficos próprios da função objetivo (Seção~\ref{subsubsec:avaliacao}), e não como inviabilidade absoluta: a capacidade observada das salas e o universo de docentes sujeitos a H12 derivam de hipóteses provisórias, e preferiu-se registrar o quanto cada solução se afasta delas a proibir soluções por causa delas.
-
-\pendente{confirmar com o orientador a classificação final de H8, H10 e H11, a composição de $\mathcal{P}^{\mathrm{H12}}$ (hipótese provisória HP7) e a fonte do descanso mínimo; a implementação atual usa $\operatorname{desc}_{\min}=11$ horas.}
+Na instância oficial usada nos experimentos, a classificação operacional estabelece H8 (ausência de conflito curricular) e H11 (descanso mínimo interjornada de $\operatorname{desc}_{\min}=11$ horas, parâmetro adotado no avaliador) como restrições fortes de $V_{\mathrm{hard}}$. Por sua vez, H10 (capacidade física das salas) e H12 (mínimo de três obrigatórias anuais) são tratadas como níveis lexicográficos próprios da função objetivo (Seção~\ref{subsubsec:avaliacao}), e não como inviabilidade absoluta: a capacidade das salas e o universo de docentes sujeitos a H12 derivam das hipóteses HP3 e HP7, e a avaliação registra o afastamento dessas metas. Assim, a proibição de H10 expressa a meta conceitual, mas não restringe o domínio de salas no experimento oficial. A composição de $\mathcal{P}^{\mathrm{H12}}$ adotada na instância contém 58 docentes.
 
 \subsubsection{Função objetivo}
 
@@ -111,11 +112,11 @@ Os critérios de qualidade compõem a função objetivo
 cujos termos são:
 \begin{itemize}
   \setlength{\itemsep}{0pt}
-  \item (O1) $\Phi_{\mathrm{pref}}=\sum_{c,p}\pi_p\operatorname{pref}_{p,c}\,x_{c,p}$: preferências atendidas, ponderadas pela prioridade;
+  \item (O1) $\Phi_{\mathrm{pref}}=\sum_{c\in\mathcal{C}^{\mathrm{IC}}\setminus\mathcal{C}^{\mathrm{cot}}}\sum_{p\in\mathcal{P}_c}\pi_p\operatorname{pref}_{p,c}\,x_{c,p}$: preferências atendidas, ponderadas pela prioridade; o avaliador não computa esse bônus nas turmas com cotutoria;
   \item (O2) $\Phi_{\mathrm{dias}}$: número de combinações professor--semestre--dia com pelo menos uma aula;
-  \item (O3) $\Phi_{\mathrm{jan}}$: número de intervalos ociosos de duas horas entre aulas do mesmo professor no mesmo dia;
-  \item (O4) $\Phi_{\mathrm{cap}}=\sum_{c,m,r} z_{c,m,r}(\operatorname{cap}_r-n_c)$: desperdício de capacidade;
-  \item (O5) $\Phi_{\mathrm{rod}}$: número de pares professor--disciplina em que o professor ministra a mesma disciplina nos dois semestres do ano.
+  \item (O3) $\Phi_{\mathrm{jan}}$: soma, por professor, semestre e dia, das partes inteiras da duração de cada intervalo ocioso entre aulas dividida por duas horas;
+  \item (O4) $\Phi_{\mathrm{cap}}=\sum_{c,r}\max_{m\in\mathcal{M}_c}\{z_{c,m,r}\}\max\{0,\operatorname{cap}_r-n_c\}$: desperdício de capacidade, contado uma vez por par turma--sala, mesmo que a sala seja usada em vários encontros;
+  \item (O5) $\Phi_{\mathrm{rod}}$: número de repetições professor--disciplina entre os dois semestres do ano, calculado separadamente por valor do campo \texttt{curso} (CC, SI ou CC;SI).
 \end{itemize}
 
 \subsubsection{Avaliação implementada}
@@ -130,15 +131,15 @@ em que $V_{\mathrm{hard}}$ soma cinco contadores de violação (choque de sala, 
 \begin{equation}
   D_{\mathrm{H12}}(s)=\sum_{p\in\mathcal{P}^{\mathrm{H12}}}\max\{0,\ 3-L_p(s)\},
 \end{equation}
-em que $L_p(s)$ é o número de obrigatórias do IC atribuídas a $p$ no ano. Turmas com dois professores contribuem integralmente para cada um deles, política adotada por não fazer sentido fracionar a obrigação de regência. O déficit orienta a busca melhor que a contagem binária de docentes abaixo do mínimo, porque também diferencia soluções que ainda violam H12. O terceiro nível, $E_{\mathrm{cap}}(s)$, é o excesso total de alunos acima da capacidade das salas, a medida contínua associada a H10.
+em que $L_p(s)$ é o número de turmas obrigatórias do IC atribuídas a $p$ no ano, sem duplicar uma turma compartilhada por estar nas duas grades. Turmas com dois professores contribuem integralmente para cada um deles, conforme a política de cotutoria adotada. O déficit orienta a busca melhor que a contagem binária de docentes abaixo do mínimo, porque também diferencia soluções que ainda violam H12. O terceiro nível, $E_{\mathrm{cap}}(s)$, é a soma de $\max\{0,n_c-\operatorname{cap}_r\}$ por par turma--sala utilizado, sem multiplicar pelo número de encontros.
 
-Cada termo de $Z_1$ é normalizado pelo valor observado no quadro real de horários, de modo que o total do quadro praticado seja igual ao número de critérios e que uma unidade normalizada tenha significado comparável entre critérios. Para a regra de aceitação do SA, que exige um escalar, usa-se a energia
+Cada termo de $Z_1$ é dividido pelo módulo do seu valor observado no quadro real de horários. No quadro observado, as quatro penalidades valem $1$ cada, e o bônus de preferência vale $-1$, resultando em $Z_1=3$. Para os métodos nativos do OptFrame, que exigem um escalar, usa-se a energia
 \begin{equation}
   E(s)=10^9\,V_{\mathrm{hard}}(s)+10^6\,D_{\mathrm{H12}}(s)+10^3\,E_{\mathrm{cap}}(s)+Z_1(s),
   \label{eq:energia}
 \end{equation}
-compatível com a ordem de $\kappa$. As restrições estruturais H1 a H5 são garantidas pela representação e pelos domínios dos movimentos, e uma validação estrutural independente as confere em toda solução retornada.
+que atribui escalas distintas aos quatro níveis, mas não equivale incondicionalmente à ordem de $\kappa$: essa equivalência depende de limites para a variação dos níveis inferiores. O SA principal (\texttt{sa2}) decide a aceitação diretamente pelo primeiro nível alterado de $\kappa$, sem usar $E$. As restrições estruturais H1 a H5, com a exceção de cotutoria fixa em H1, são preservadas pela representação e pelos domínios dos movimentos, e uma validação estrutural independente confere cada solução retornada.
 
-O contador de H8 merece uma observação. Ele conta sobreposições entre turmas de códigos distintos de um mesmo grupo e semestre, e ignora sobreposições entre seções de um mesmo código, que são alternativas entre si. Assim, duas seções alternativas de disciplinas diferentes que se sobrepõem contam como conflito, mesmo que o aluno possa escolher outra combinação de seções. As consequências dessa escolha são discutidas na Seção~\ref{subsubsec:h8}.
+O contador de H8 merece uma observação. Ele conta sobreposições entre encontros de códigos distintos de um mesmo grupo, semestre e dia, após eliminar duplicatas de código, início e término, e ignora sobreposições entre seções de um mesmo código. Assim, duas seções alternativas de disciplinas diferentes que se sobrepõem contam como conflito, mesmo que o aluno possa escolher outra combinação de seções. As consequências dessa escolha são discutidas na Seção~\ref{subsubsec:h8}.
 
-\pendente{confirmar com o orientador os pesos $w_\bullet$ dos critérios fracos; os experimentos usam pesos unitários após a normalização pelo quadro observado, o que faz uma janela valer cerca de cinco dias trabalhados — o efeito é discutido nos resultados.}
+Nos experimentos oficiais, adotam-se pesos unitários ($w_\bullet = 1$) para todos os critérios fracos após a normalização pelo quadro observado. Essa normalização equaliza o valor agregado do quadro histórico, embora implique que uma janela ociosa eliminada equivalha numericamente a cerca de cinco dias trabalhados adicionais --- efeito cujos impactos e alternativas são discutidos na análise experimental.

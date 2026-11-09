@@ -6,7 +6,7 @@ Esta seção apresenta a instância, o protocolo de execução, os cenários de 
 \subsection{Instância}
 \label{subsec:instancias}
 
-Os experimentos usam a instância oficial de 2026, construída pela pipeline a partir dos quadros de horários de 2026/1 e 2026/2, das páginas públicas de oferta e das grades de CC e SI. Ela contém 217 turmas físicas, das quais 179 do IC e 38 de outros departamentos (turmas de referência de disciplinas obrigatórias externas, fixas, que participam apenas de H8), 392 encontros semanais, 63 docentes (58 no universo de H12) e 22 salas. Das turmas, 106 pertencem à grade de CC, 76 à de SI e 35 são compartilhadas.
+Os experimentos usam a instância oficial de 2026, construída pela pipeline a partir dos quadros de horários de 2026/1 e 2026/2, das páginas públicas de oferta e das grades de CC e SI. Ela contém 217 turmas físicas, das quais 179 do IC e 38 de outros departamentos (turmas de referência de disciplinas obrigatórias externas, fixas, que participam apenas de H8), 392 encontros semanais, 63 docentes (58 no universo de H12) e 22 salas. Das turmas, 106 são exclusivas da grade de CC, 76 da de SI e 35 são compartilhadas.
 
 Os dados ausentes foram completados por hipóteses provisórias documentadas (HP3--HP7: capacidade das salas, exigência de laboratório, setores, habilitações e universo de H12), marcadas nas tabelas de revisão e pendentes de validação do orientador. Na instância oficial, H8 e H11 são fortes e H10 e H12 são níveis lexicográficos da função objetivo, na forma da Seção~\ref{subsec:avaliacao_implementada}.
 
@@ -24,20 +24,20 @@ Todas as buscas partem da mesma solução, produzida por uma passagem gulosa sob
     \item \textbf{Parâmetros do \texttt{sa2}:} fase 1 com 20\% do orçamento recozendo o déficit de H12; fase 2 recozendo apenas o soft; temperaturas calibradas por execução de modo que a piora mediana de movimentos aleatórios seja aceita com probabilidade 50\% no início e 1\% no fim da fase.
     \item \textbf{Parâmetros de ILS/VNS:} perturbação de três movimentos e busca local de 30 tentativas (ILS); mesma busca local nas três vizinhanças ordenadas professor, horário e sala (VNS).
     \item \textbf{Parâmetros dos métodos nativos:} $T_0$ e $T_f$ calibrados no nível soft como no \texttt{sa2}, resfriamento planejado pela vazão de uma sondagem do próprio motor (2\% do tempo), com $T_f$ prevista para 75\% das avaliações (SA); perturbação LPlus2, descida aleatória de 30 tentativas, 100 iterações sem melhora por nível, nível máximo 3 e reinício pela melhor solução (ILSLevels).
-    \item \textbf{Máquina e ambiente de execução:} AMD Ryzen 7 7735HS (16 núcleos lógicos), 6 GB de memória, Linux, Python 3.14.7 e pyoptframe 5.1.0, com seis processos em paralelo. Cada lote grava ambiente, parâmetros e \textit{hash} do \textit{commit} no \texttt{execucoes.json}.
-    \item \textbf{Análise:} comparação lexicográfica por semente e teste de Wilcoxon pareado bilateral exato por nível da chave. A semente controla a vizinhança em Python; o gerador interno do motor nativo não é configurável, portanto execuções nativas não são exatamente reproduzíveis.
+    \item \textbf{Máquina e ambiente de execução:} AMD Ryzen 7 7735HS (16 núcleos lógicos), 5.596 MB de memória registrada, Linux, Python 3.14.7 e pyoptframe 5.1.0, com seis processos em paralelo. Cada lote grava ambiente, parâmetros e \textit{hash} do \textit{commit} no \texttt{execucoes.json}.
+    \item \textbf{Análise:} comparação lexicográfica por semente e teste de Wilcoxon pareado bilateral exato nos níveis hard, déficit de H12 e suave, sem correção para comparações múltiplas. Os valores de $p$ não testam a superioridade lexicográfica. A semente controla a vizinhança em Python; o gerador interno do motor nativo não é configurável, portanto execuções nativas não são exatamente reproduzíveis.
 \end{itemize}
 
 \subsection{Cenários de integração entre CC e SI}
 
 O acoplamento entre as grades é analisado em três cenários:
 \begin{itemize}
-    \item \textbf{E1 (CC $\rightarrow$ SI)}: otimizar primeiro as decisões livres vinculadas a CC, com só os grupos curriculares de CC ativos em H8 e as turmas exclusivas de SI congeladas; em seguida, otimizar o restante com as duas grades ativas e as decisões da primeira etapa congeladas;
+    \item \textbf{E1 (CC $\rightarrow$ SI)}: otimizar primeiro as decisões livres vinculadas a CC, com só os grupos curriculares de CC ativos em H8 e as turmas exclusivas de SI congeladas; em seguida, otimizar apenas as turmas exclusivas de SI com as duas grades ativas e todas as decisões das turmas vinculadas a CC congeladas;
     \item \textbf{E2 (SI $\rightarrow$ CC)}: executar a ordem inversa;
     \item \textbf{E3 (conjunto)}: otimizar simultaneamente as decisões de ambas as grades.
 \end{itemize}
 
-As turmas compartilhadas (35 turmas $\mathrm{CC}\cap\mathrm{SI}$) são uma única decisão física, livre nas duas etapas dos cenários sequenciais. O orçamento é dividido meio a meio entre as etapas. A comparação entre E1 e E2 mede o custo de planejar uma grade depois da outra, e a comparação com E3 mede o custo da sequenciação em si; os conflitos curriculares são reportados também por curso.
+As turmas compartilhadas (35 turmas $\mathrm{CC}\cap\mathrm{SI}$) são uma única decisão física, otimizada na primeira etapa e congelada na segunda, conforme o código e os metadados dos lotes preservados. O orçamento total é dividido meio a meio: 50 mil avaliações por etapa nos métodos de referência e metade do tempo por etapa nos nativos. A comparação entre E1 e E2 avalia as ordens de planejamento; a comparação com E3 reúne os efeitos do congelamento, da ativação de H8 e da divisão da busca em duas etapas, sem isolar causalmente cada fator. Os conflitos curriculares são reportados também por curso.
 
 \subsection{Verificação do protocolo}
 \label{subsec:validacao_inicial}
@@ -48,7 +48,7 @@ Antes das sementes de avaliação, o protocolo foi exercitado nas três sementes
 
 \subsubsection{Cenário E3: otimização conjunta}
 
-A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sementes por algoritmo). Todos os métodos alcançam ou se aproximam do piso estrutural de 4 violações fortes, zeram os conflitos curriculares em CC e deixam em SI apenas as quatro sobreposições inevitáveis. O \texttt{sa2} atinge os dois pisos (hard 4, déficit 28) em todas as sementes; o \texttt{sa\_pyoptframe} atinge o piso no nível hard em todas e no déficit em oito, com cerca de 60 mil avaliações --- 40\% a menos que as implementações de referência no mesmo tempo.
+A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sementes por algoritmo). Todos os métodos alcançam ou se aproximam do piso estrutural de 4 violações fortes, correspondentes às quatro sobreposições inevitáveis em SI. Os dois SA zeram os conflitos em CC em todas as sementes; ILS, ILSLevels e VNS ainda deixam um conflito em CC em cinco, quatro e três execuções, respectivamente. O \texttt{sa2} atinge os dois pisos (hard 4, déficit 28) em todas as sementes; o \texttt{sa\_pyoptframe} atinge o piso no nível hard em todas e no déficit em oito, com cerca de 60 mil avaliações na mediana --- 40\% a menos que o orçamento de referência e duração próxima à mediana do \texttt{sa2}, não às durações de ILS e VNS.
 
 \begin{table}[htbp]
   \centering
@@ -71,11 +71,11 @@ A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sement
   \end{tabular}
 \end{table}
 
-Na comparação pareada por semente contra o \texttt{sa2} (Wilcoxon exato), \texttt{sa\_pyoptframe} e \texttt{vns} vencem o nível suave ($p=0{,}010$ e $p=0{,}004$), enquanto \texttt{ils}, \texttt{vns} e \texttt{ils\_pyoptframe} perdem no déficit de carga anual ($p=0{,}002$, $0{,}004$ e $0{,}002$). Os dois métodos de recozimento dominam o cenário, o que sustenta a hipótese de que a aceitação de pioras controlada é decisiva para redistribuir obrigatórias entre docentes. A segunda fase do \texttt{sa2}, que reacende o déficit após o resfriamento no nível suave, explica a diferença para o \texttt{sa\_pyoptframe}, que com a mesma energia ainda encerrou duas execuções acima do piso de H12.
+Na comparação pareada por semente contra o \texttt{sa2} (Wilcoxon exato), \texttt{sa\_pyoptframe} e \texttt{vns} apresentam menor custo suave ($p=0{,}010$ e $p=0{,}004$), enquanto \texttt{ils}, \texttt{vns} e \texttt{ils\_pyoptframe} ficam atrás no déficit de carga anual ($p=0{,}002$, $0{,}004$ e $0{,}002$). Pela chave completa, o \texttt{sa2} vence ILS, VNS e ILSLevels nas dez sementes; contra o SA nativo, vence quatro e perde seis. Assim, os testes por nível não equivalem a vitórias lexicográficas. A regularidade dos dois métodos de recozimento sugere investigar a contribuição da aceitação de pioras, mas a comparação não isola seu efeito nem o das fases. No \texttt{sa2}, é a primeira fase que recoze o déficit; a segunda recoze apenas o suave, sem aceitar pioras nos níveis prioritários. Não há ablação que permita atribuir a uma fase a diferença para o SA nativo.
 
 \subsubsection{Cenário E1: CC antes de SI}
 
-A Tabela~\ref{tab:e1} resume o cenário em que as decisões livres de CC são otimizadas e congeladas antes da etapa de SI. Em relação a E3, o efeito central é no déficit de carga anual: a mediana do \texttt{sa2} sai do piso 28 para 30, e nenhum método desce abaixo de 29 --- a primeira etapa fixa docentes sem enxergar a demanda de SI, e o congelamento impede a correção. No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana. O \texttt{sa\_pyoptframe} supera o \texttt{sa2} no nível suave em nove das dez sementes ($p=0{,}002$).
+A Tabela~\ref{tab:e1} resume o cenário em que as decisões livres vinculadas a CC, inclusive as compartilhadas, são otimizadas e congeladas antes da etapa exclusiva de SI. Em relação a E3, a mediana do déficit do \texttt{sa2} sai do piso 28 para 30, e nenhum método desce abaixo de 29. O congelamento restringe redistribuições na segunda etapa, mas H12 continua sendo avaliado sobre o conjunto anual; não se isola esse efeito daquele da divisão do orçamento. No nível hard, ILS e VNS de referência ficam uma violação acima do piso na mediana. O \texttt{sa\_pyoptframe} supera o \texttt{sa2} no nível suave nas dez sementes ($p=0{,}002$), mas vence nove confrontos lexicográficos e perde um.
 
 \begin{table}[htbp]
   \centering
@@ -97,7 +97,7 @@ A Tabela~\ref{tab:e1} resume o cenário em que as decisões livres de CC são ot
 
 \subsubsection{Cenário E2: SI antes de CC}
 
-A ordem inversa (Tabela~\ref{tab:e2}) sai mais cara: todos os métodos terminam uma violação acima do piso na mediana, com o conflito extra recaindo sobre CC, e o déficit se mantém em 30--31 como em E1. Uma execução do \texttt{ils\_pyoptframe} chegou a sete violações fortes, o pior resultado dos três cenários.
+Na ordem inversa (Tabela~\ref{tab:e2}), todos os métodos terminam uma violação acima do piso na mediana, com o conflito extra recaindo sobre CC, e o déficit mediano fica em 30--31, próximo ao de E1. Uma execução do \texttt{ils\_pyoptframe} e uma do \texttt{vns} chegaram a sete violações fortes, maior valor observado nos três cenários.
 
 \begin{table}[htbp]
   \centering
@@ -119,16 +119,16 @@ A ordem inversa (Tabela~\ref{tab:e2}) sai mais cara: todos os métodos terminam 
 
 \subsubsection{Comparação entre cenários}
 
-A otimização conjunta (E3) é a única que alcança os dois pisos estruturais com regularidade. Sequenciar as grades custa, na mediana, duas turmas de déficit anual, e a ordem importa: planejar CC antes de SI preserva o piso de violações fortes, enquanto SI antes de CC adiciona um conflito curricular em CC. O resultado quantifica o custo institucional de planejar as duas grades separadamente --- e em que ordem, se a separação for inevitável.
+A otimização conjunta (E3) é a única que alcança os dois pisos estruturais com regularidade. Para os dois SA, sequenciar aumenta o déficit mediano de 28 para 30 nas duas ordens; em E1, ambos preservam o piso de violações fortes, enquanto em E2 apresentam um conflito curricular adicional em CC na mediana. O aumento de duas unidades não vale para todos os métodos: de E3 para E1, o déficit mediano cresce em 1 para o ILS e em 1{,}5 para o VNS. Os resultados favorecem E3 nas condições estudadas, sem isolar os efeitos da ordem, do congelamento e da divisão do orçamento.
 
-A Figura~\ref{fig:convergencia} mostra a evolução do melhor custo suave (mediana entre sementes) no cenário E3. O \texttt{sa2} parte de um custo alto --- a fase 1 recoze o déficit --- e ultrapassa os demais a partir de ~90 mil avaliações, quando a fase 2 esfria; o \texttt{sa\_pyoptframe} converge mais cedo e estabiliza em ~65 mil avaliações.
+A Figura~\ref{fig:convergencia} mostra o custo suave da melhor solução lexicográfica registrada em cada ponto (mediana entre sementes), não o mínimo isolado do suave; por isso, a curva pode subir quando melhora um nível prioritário. O \texttt{sa2} apresenta custo suave alto no início e fica abaixo apenas do ILS de referência a partir de cerca de 90 mil avaliações, permanecendo acima dos outros três métodos no fim do intervalo mostrado. Na fase 1, o déficit é recozido e o suave admite pioras com temperatura constante; a fase 2 recoze apenas o suave. Nos nativos, o gerador prolonga o último checkpoint disponível, que não necessariamente coincide com a solução final. O patamar do SA nativo em cerca de 65 mil avaliações, portanto, não comprova estabilização da busca.
 
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}
     \begin{axis}[
         width=0.9\textwidth, height=6.5cm,
-        xlabel={avaliações}, ylabel={melhor custo suave (mediana)},
+        xlabel={avaliações}, ylabel={custo suave da melhor solução (mediana)},
         xmin=0, legend style={font=\small, at={(0.98,0.98)}, anchor=north east},
         grid=both, grid style={gray!15}]
       \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.252602) (15000,2.243006) (20000,2.254858) (25000,2.289880) (30000,2.264948) (35000,2.264726) (40000,2.264726) (45000,2.244378) (50000,2.230139) (55000,2.223443) (60000,2.240524) (65000,2.232053) (70000,2.236160) (75000,2.228586) (80000,2.245224) (85000,2.281589) (90000,2.252325) (95000,2.244388) (100000,2.231700)};
@@ -143,6 +143,6 @@ A Figura~\ref{fig:convergencia} mostra a evolução do melhor custo suave (media
       \addlegendentry{VNS}
     \end{axis}
   \end{tikzpicture}
-  \caption{Convergência do nível suave no cenário E3 (mediana das dez sementes). Fonte: elaborada pelo autor (2026).}
+  \caption{Custo suave da melhor solução lexicográfica registrada no cenário E3 (mediana das dez sementes). Os checkpoints nativos não incluem necessariamente o resultado final: o patamar do SA nativo é 1{,}943, enquanto a mediana final é 1{,}898. Fonte: elaborada pelo autor (2026).}
   \label{fig:convergencia}
 \end{figure}
