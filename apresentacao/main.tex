@@ -897,4 +897,60 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Apoio E: piso estrutural de H12 (fluxo máximo / \textit{b-matching})}
+  \centering
+  \begin{tikzpicture}[
+    st/.style={circle, draw=uffnavy, fill=uffnavy, text=white, minimum size=0.85cm, font=\footnotesize\bfseries},
+    doc/.style={rounded corners=4pt, draw=uffblue, fill=ufflight, minimum width=1.9cm, minimum height=0.56cm, font=\scriptsize\bfseries, align=center},
+    tur/.style={rounded corners=4pt, draw=uffborder, fill=uffcard, minimum width=1.9cm, minimum height=0.48cm, font=\scriptsize, align=center},
+    fok/.style={->, >=Stealth, thick, uffgreen},
+    fdef/.style={->, >=Stealth, thick, dashed, uffred},
+    fgray/.style={->, >=Stealth, uffgray}
+  ]
+    % Cabeçalhos
+    \node[font=\scriptsize\bfseries\color{uffnavy}] at (-5.3, 1.85) {Fonte};
+    \node[font=\scriptsize\bfseries\color{uffnavy}] at (-2.0, 1.85) {58 docentes (HP7)};
+    \node[font=\scriptsize\bfseries\color{uffnavy}] at (2.1, 1.85) {Turmas obrigatórias};
+    \node[font=\scriptsize\bfseries\color{uffnavy}] at (5.3, 1.85) {Sumidouro};
+
+    % Nós
+    \node[st] (s) at (-5.3, 0.25) {$S$};
+    \node[doc] (p1) at (-2.0, 1.15) {Docente A};
+    \node[doc] (p2) at (-2.0, 0.25) {Docente B};
+    \node[doc, draw=uffred, fill=uffredbg, text=uffred] (p3) at (-2.0, -0.65) {Docente C};
+
+    \node[tur] (t1) at (2.1, 1.25) {Obrig.\ 1};
+    \node[tur] (t2) at (2.1, 0.58) {Obrig.\ 2};
+    \node[tur] (t3) at (2.1, -0.09) {Obrig.\ 3};
+    \node[tur] (t4) at (2.1, -0.76) {Obrig.\ $k$};
+    \node[st] (t) at (5.3, 0.25) {$T$};
+
+    % Arestas S -> Docentes
+    \draw[fok] (s) -- node[above, sloped, font=\scriptsize\color{uffgreen}]{cap.\ $b=3$} (p1.west);
+    \draw[fok] (s) -- node[above, font=\scriptsize\color{uffgreen}]{cap.\ 3} (p2.west);
+    \draw[fdef] (s) -- node[below, sloped, font=\scriptsize\color{uffred}]{gargalo ($<$3)} (p3.west);
+
+    % Arestas Docentes -> Turmas (HP6)
+    \draw[fok] (p1.east) -- node[above, sloped, font=\scriptsize\color{uffgray}]{HP6 (cap.\ 1)} (t1.west);
+    \draw[fok] (p1.east) -- (t2.west);
+    \draw[fgray] (p2.east) -- (t2.west);
+    \draw[fok] (p2.east) -- (t3.west);
+    \draw[fdef] (p3.east) -- (t4.west);
+
+    % Arestas Turmas -> T
+    \draw[fok] (t1.east) -- node[above, sloped, font=\scriptsize\color{uffgray}]{cap.\ 1} (t);
+    \draw[fok] (t2.east) -- (t);
+    \draw[fok] (t3.east) -- (t);
+    \draw[fdef] (t4.east) -- (t);
+  \end{tikzpicture}
+
+  \vspace{0.25cm}
+  \kpicard{58 $\times$ 3 = 174}{Meta anual H12}{3 obrigatórias por docente}\hspace{0.3cm}%
+  \kpicard{146}{Fluxo máximo ($b=3$)}{melhor possível sob HP6}\hspace{0.3cm}%
+  \kpicard{174 $-$ 146 = 28}{Piso estrutural}{impossível baixar sem mudar dados}
+
+  \vspace{0.22cm}
+  {\scriptsize\color{uffgray}\textbf{Por que \textit{b-matching} ($b=3$) e não \textit{matching} simples ($b=1$)?} No \textit{matching} simples cada docente recebe no máximo 1 turma; com capacidade $b=3$, o fluxo máximo dá o limitante inferior exato ignorando horários e salas.}
+\end{frame}
+
 \end{document}
