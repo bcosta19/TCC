@@ -1,6 +1,6 @@
 """Pré-preenche as tabelas de revisão de 2026 por inferência (HP3–HP7) e decisões de 10/10/2026.
 
-Hipóteses provisórias propostas pelo aluno em 10/10/2026
+Hipóteses provisórias propostas em 10/10/2026
 (``anotacoes/hipoteses_provisorias_2026_10_10.md``), pendentes de validação do
 orientador:
 
@@ -25,7 +25,7 @@ orientador:
   está na página fica fora. A página não é um cadastro completo, então
   exceções conhecidas são registradas como decisão manual.
 
-Decisões do aluno em 10/10/2026, aplicadas pelo mesmo script:
+Decisões de escopo em 10/10/2026, aplicadas pelo mesmo script:
 
 - prioridade uniforme: todos os docentes com ``prioridade=1`` (a lista
   ordenada de prioridade sai do escopo);

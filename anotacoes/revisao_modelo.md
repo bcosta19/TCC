@@ -2,7 +2,7 @@
 
 > Registro histórico da auto-revisão de julho/2026. O item sobre distância foi
 > encerrado pela decisão de 10/08/2026 de retirar esse critério do escopo; os
-> demais itens continuam sujeitos à revisão do aluno e do orientador.
+> demais itens continuam sujeitos à revisão com o orientador.
 
 ## Visão geral
 

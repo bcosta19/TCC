@@ -113,7 +113,7 @@ para esta atualização. A política pública de IA foi alinhada ao AGENTS.md.
 
 ## Próximos passos recomendados
 
-1. **Fechar uma hipótese provisória para H8 com o aluno.** Manter a regra atual
+1. **Fechar uma hipótese provisória para H8.** Manter a regra atual
    é simples e comparável ao benchmark existente, mas exige ausência de
    choque entre ofertas alternativas. Proteger trajetórias permitidas é mais
    próximo da escolha individual, mas precisa explicitar elegibilidade das

@@ -1,6 +1,6 @@
 # Hipóteses provisórias e decisões — 10/10/2026
 
-> Propostas pelo aluno em 10/10/2026, **pendentes de validação do orientador**.
+> Propostas em 10/10/2026, **pendentes de validação do orientador**.
 > Não são diretrizes confirmadas nem dados institucionais. Servem para
 > destravar a instância oficial de 2026 enquanto os dados do departamento não
 > chegam. Se chegarem, a decisão manual substitui a inferência.
@@ -90,9 +90,9 @@ de hipótese.
   `TCC00366`) ficam `habilitado=nao`, e ele fica fora de H12
   (`universo_h12_2026.csv`).
 
-## Decisões do aluno em 10/10/2026
+## Decisões de escopo em 10/10/2026
 
-Não são inferências. São escolhas de escopo do aluno, a comunicar ao orientador:
+Não são inferências. São escolhas de escopo adotadas, a comunicar ao orientador:
 
 - **Prioridade dos professores fora do escopo.** O requisito 7 do
   `orientacao.md` (lista ordenada por prioridade) não será modelado. Todos os
@@ -118,7 +118,7 @@ de 3 passa a ser viável, penalizada pelo déficit (turmas faltantes).
   Com H12 hard no recorte CC/SI, o próprio horário real seria inviável.
 - 15 docentes da carga 2025 não têm turma de CC/SI em 2026. Dois deles são
   permanentes confirmados: Christiano Braga (associado) e Leandro Santiago
-  (adjunto). A hipótese do aluno é que sejam exceções, com carga fora do
+  (adjunto). A hipótese adotada é que sejam exceções, com carga fora do
   recorte (outros cursos, CEDERJ, pós) ou abatimentos.
 - A carga docente de 2025 prevê abatimentos de carga horária ("CH mínima
   semanal de 12h, salvo abatimentos para 8h ou cargos que permitam isenção").
@@ -146,7 +146,7 @@ de 3 passa a ser viável, penalizada pelo déficit (turmas faltantes).
 - A lista de permanentes (`universo_h12_2026.csv`) continua necessária para
   calcular o déficit.
 
-**Confirmado com o orientador** (informado pelo aluno em 10/10/2026): H12
+**Confirmado com o orientador** (em 10/10/2026): H12
 passa a ser soft, revendo a diretriz de 23/06/2026, que a tratava como
 "restrição do departamento, não preferência".
 

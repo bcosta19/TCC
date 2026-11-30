@@ -15,7 +15,7 @@ sem sobreposição entre quaisquer encontros dessas turmas.
 
 Esta investigação é separada do solver: H8, função objetivo, horários e
 instância de entrada não foram alterados. As recomendações abaixo são
-propostas para discussão com o aluno, não diretrizes confirmadas do orientador.
+propostas para discussão e validação, não diretrizes confirmadas do orientador.
 
 ## Evidência obtida
 

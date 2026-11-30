@@ -1,6 +1,6 @@
 # Protocolo experimental da instância oficial de 2026 — 10/10/2026
 
-Decidido pelo aluno em 10/10/2026, a partir da análise da calibração do SA.
+Definido em 10/10/2026, a partir da análise da calibração do SA.
 Configuração: `dados/config_oficial_2026.json`. Execução:
 `scripts/run_official_experiments_2026.py`.
 
@@ -104,7 +104,7 @@ déficit 33, soft 2,264.
 
 ## Inclusão do pyoptframe — 11/10/2026
 
-Decidido pelo aluno em 11/10/2026: os experimentos finais também usam
+Definido em 11/10/2026: os experimentos finais também usam
 métodos nativos do pyoptframe 5.1.0, a única versão publicada. Código em
 `src/solve/optframe_adapter.py` e configuração em `dados/config_oficial_2026.json`.
 

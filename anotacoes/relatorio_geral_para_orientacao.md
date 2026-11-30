@@ -447,7 +447,7 @@ produzido. Ambos dependem dos experimentos oficiais e da interpretação final.
 
 ## 12. O que já pode ser escrito
 
-As seguintes partes podem avançar imediatamente, sujeitas à revisão do aluno:
+As seguintes partes já podem avançar na redação:
 
 1. contexto e delimitação do problema;
 2. descrição dos stakeholders;

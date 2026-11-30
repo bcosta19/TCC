@@ -9,7 +9,7 @@ Regra (``anotacoes/decisoes_modelagem_2026_09_30.md``):
 - código listado como disciplina-serviço → horário fixo;
 - demais turmas do IC → horário flexível dentro do setor.
 
-Como a decisão é a aplicação de uma regra aprovada pelo aluno, as linhas
+Como a decisão é a aplicação de uma regra definida na modelagem, as linhas
 recebem ``validado=sim`` e a evidência fica em ``cursos_externos`` e
 ``criterio_horario``. Linhas já validadas com outro valor não são alteradas,
 salvo com ``--sobrescrever``.

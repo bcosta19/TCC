@@ -4,7 +4,7 @@
 > [`decisoes_modelagem_2026_09_30.md`](decisoes_modelagem_2026_09_30.md).
 > O texto abaixo preserva o registro original.
 >
-> Acordadas com o aluno, **pendentes de validação do orientador**.
+> Adotadas provisoriamente, **pendentes de validação do orientador**.
 > Não são diretrizes confirmadas. Valem para testes no perfil sintético;
 > a instância institucional segue com `pronta_para_experimento=false`.
 

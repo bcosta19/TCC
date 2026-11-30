@@ -1,6 +1,6 @@
 # Modelo matemático — alocação de horários e salas do IC/UFF
 
-> Formalização do problema para avaliação (atualizada em 10/08/2026). As decisões que ainda estão em aberto aparecem reunidas na Seção 10. O critério de distância entre salas foi retirado por decisão conjunta do aluno e do orientador.
+> Formalização do problema para avaliação (atualizada em 10/08/2026). As decisões que ainda estão em aberto aparecem reunidas na Seção 10. O critério de distância entre salas foi retirado por decisão conjunta na orientação.
 
 ## 1. O problema
 

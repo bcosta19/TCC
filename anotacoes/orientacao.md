@@ -72,4 +72,4 @@ Ambas incorporadas ao `modelo_matematico.md` (horizonte anual, conjuntos por gra
 - Webscrap concluído: turmas e docentes de 2023/1 a 2025/2 do quadro de horários da UFF (curso 31 — Ciência da Computação, Niterói), com contagem professor × disciplina como proxy de preferência.
 - Pendência conhecida: filtrar as optativas humanísticas que vieram junto na extração.
 - 04/07/2026: diretrizes de 23/06 (carga anual + grades CC/SI) aplicadas à modelagem. Pendências novas de dados: grade curricular de SI por período e mapa das disciplinas compartilhadas CC∩SI (o webscrap cobriu só CC).
-- 10/08/2026: critério de distância entre salas retirado por decisão conjunta do aluno e do orientador; alocação de salas permanece baseada em conflitos, capacidade e recursos.
+- 10/08/2026: critério de distância entre salas retirado por decisão conjunta na orientação; alocação de salas permanece baseada em conflitos, capacidade e recursos.

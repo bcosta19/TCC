@@ -1,6 +1,6 @@
 # Decisões de modelagem — 30/09/2026
 
-Decisões informadas pelo aluno em 30/09/2026 sobre as pendências levantadas
+Decisões registradas em 30/09/2026 sobre as pendências levantadas
 para a reunião com o orientador. Elas atualizam as hipóteses provisórias de
 [`hipoteses_provisorias_2026_09_07.md`](hipoteses_provisorias_2026_09_07.md)
 e as notas abertas de [`modelo_matematico.md`](modelo_matematico.md).
