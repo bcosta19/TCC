@@ -210,8 +210,8 @@
         enc/.style={draw=uffblue, fill=ufflight, rounded corners=4pt, align=center, text width=2.5cm, inner sep=4.5pt, font=\scriptsize}
       ]
         \node[box] (t) at (0, 1.45) {\textbf{Decisões por turma:}\\$\bullet$ \textbf{Professor}: dentre os habilitados\\$\bullet$ \textbf{Padrão semanal}: dias do setor e paridade do semestre (ímpar/par)};
-        \node[enc] (e1) at (-1.45, -0.25) {\textbf{Encontro 1}\\Ter 09--11h\\Sala comum};
-        \node[enc] (e2) at (1.45, -0.25) {\textbf{Encontro 2}\\Qui 09--11h\\Laboratório (\texttt{L})};
+        \node[enc] (e1) at (-1.55, -0.25) {\textbf{Encontro 1}\\Ter 09--11h\\Sala comum};
+        \node[enc] (e2) at (1.55, -0.25) {\textbf{Encontro 2}\\Qui 09--11h\\Laboratório (\texttt{L})};
         \draw[->, >=Stealth, thick, uffgray] (t.south) -- (e1.north);
         \draw[->, >=Stealth, thick, uffgray] (t.south) -- (e2.north);
       \end{tikzpicture}
@@ -224,16 +224,16 @@
       \begin{tikzpicture}[
         grp/.style={rounded corners=5pt, align=left, text width=6.2cm, inner sep=5pt, font=\scriptsize}
       ]
-        \node[grp, draw=uffborder, fill=uffcard] at (0, 2.7)
+        \node[grp, draw=uffborder, fill=uffcard] (g1) at (0, 0)
           {\textbf{\color{uffnavy}Estruturais (H1--H5)} --- garantidas nos domínios\\
            Habilitação, carga semanal, setores, paridade e fixas.};
-        \node[grp, draw=uffred, fill=uffredbg] at (0, 1.5)
+        \node[grp, draw=uffred, fill=uffredbg, below=0.2cm of g1] (g2)
           {\textbf{\color{uffred}Fortes verificadas (H6--H9, H11)}\\
            Choques de sala, docente e curricular (H8), lab e descanso $<$11h (H11).};
-        \node[grp, draw=uffamber, fill=uffamberbg] at (0, 0.3)
+        \node[grp, draw=uffamber, fill=uffamberbg, below=0.2cm of g2] (g3)
           {\textbf{\color{uffamber}Metas prioritárias relaxadas (H12, H10)}\\
            Mínimo anual de obrigatórias (3/ano) e capacidade de sala.};
-        \node[grp, draw=uffgreen, fill=uffgreenbg] at (0, -0.9)
+        \node[grp, draw=uffgreen, fill=uffgreenbg, below=0.2cm of g3] (g4)
           {\textbf{\color{uffgreen}Qualidade / conforto (5 critérios suaves)}\\
            Dias no campus, janelas, assentos vazios, rodízio par/ímpar e preferências.};
       \end{tikzpicture}
@@ -342,7 +342,7 @@
 % ============================================================================
 \begin{frame}{O que é dado observado vs.\ hipóteses provisórias (HP3--HP7)}
   \begin{columns}[T,onlytextwidth]
-    \column{0.42\textwidth}
+    \column{0.40\textwidth}
       \begin{block}{Dados observados diretamente}
         \small
         \begin{itemize}
@@ -354,11 +354,11 @@
         \end{itemize}
       \end{block}
 
-    \column{0.56\textwidth}
+    \column{0.55\textwidth}
       \begin{block}{Lacunas cobertas por HP3--HP7 (pendentes de validação)}
         \scriptsize
         \renewcommand{\arraystretch}{1.22}
-        \begin{tabular}{@{}p{2.0cm}p{5.0cm}@{}}
+        \begin{tabular}{@{}p{1.95cm}p{4.8cm}@{}}
           \textbf{HP3 Capacidade} & Maior número de vagas observado na sala em 2026 \\
           \textbf{HP4 Laboratório} & Exigido quando o encontro ocorreu em sala \texttt{L*} \\
           \textbf{HP5 Setor/dias} & Planilha de 2025 ou afinidade entre 13 setores \\
@@ -368,7 +368,7 @@
       \end{block}
       \vspace{0.18cm}
       \begin{tikzpicture}
-        \node[draw=uffamber, fill=uffamberbg, rounded corners=5pt, text width=7.2cm, inner sep=5pt, font=\scriptsize] {%
+        \node[draw=uffamber, fill=uffamberbg, rounded corners=5pt, text width=7.0cm, inner sep=5pt, font=\scriptsize] {%
           \textbf{\color{uffamber}Separação instância $\times$ algoritmo:} substituir HP3--HP7 por dados institucionais altera \textbf{apenas a entrada}, não o modelo nem os solvers. {\color{uffgray}(HP1--HP2 já foram resolvidas na modelagem.)}
         };
       \end{tikzpicture}
@@ -437,19 +437,19 @@
       \begin{tikzpicture}[
         lvl/.style={rounded corners=5pt, align=left, text width=7.0cm, inner sep=5.5pt, font=\scriptsize}
       ]
-        \node[lvl, draw=uffred, fill=uffredbg] at (0, 3.1)
+        \node[lvl, draw=uffred, fill=uffredbg] (l1) at (0, 0)
           {\textbf{\color{uffred}1.\ $V_{\mathrm{hard}}$ --- Violações fortes}\\
            Choques (sala, docente, H8), lab incompatível, descanso $<$11h (H11).};
 
-        \node[lvl, draw=uffamber, fill=uffamberbg] at (0, 1.95)
+        \node[lvl, draw=uffamber, fill=uffamberbg, below=0.22cm of l1] (l2)
           {\textbf{\color{uffamber}2.\ $D_{\mathrm{H12}}$ --- Déficit de carga anual (relaxada)}\\
            Soma de obrigatórias faltantes abaixo de 3/ano nos 58 docentes.};
 
-        \node[lvl, draw=uffblue, fill=ufflight] at (0, 0.8)
+        \node[lvl, draw=uffblue, fill=ufflight, below=0.22cm of l2] (l3)
           {\textbf{\color{uffblue}3.\ $E_{\mathrm{cap}}$ --- Excesso de capacidade H10 (relaxada)}\\
            Alunos acima da sala. Começa em \textbf{0 por construção de HP3}.};
 
-        \node[lvl, draw=uffgreen, fill=uffgreenbg] at (0, -0.45)
+        \node[lvl, draw=uffgreen, fill=uffgreenbg, below=0.22cm of l3] (l4)
           {\textbf{\color{uffgreen}4.\ $Z_1$ --- Custo suave normalizado pelo observado}\\
            Dias ($+$), janelas ($+$), assentos vazios ($+$), rodízio ($+$), preferências ($-$).};
       \end{tikzpicture}
@@ -483,27 +483,27 @@
   ]
     \node[bx, draw=uffborder, fill=uffcard, text width=2.85cm] (b1) at (0,0) {\textbf{Horário observado}\\Hard 15 $\cdot$ H12 48\\Suave 3{,}000};
     \node[bx, draw=uffblue, fill=ufflight, text width=3.55cm] (b2) at (4.1,0) {\textbf{1 passada gulosa comum}\\Até 8 cand./decisão (3.186 aval.)\\Hard \textbf{5} $\cdot$ H12 \textbf{33} $\cdot$ Suave \textbf{2{,}264}};
-    \node[bx, draw=uffnavy, fill=uffnavy, text=white, text width=4.3cm] (b3) at (9.1,0) {\textbf{3 movimentos unitários (sem \textit{swap})}\\\texttt{teacher} (1 turma) $\cdot$ \texttt{schedule} (1 turma)\\\texttt{room} (1 encontro; filtro rígido = lab)};
+    \node[bx, draw=uffnavy, fill=uffnavy, text=white, text width=4.3cm] (b3) at (9.1,0) {\textbf{3 movimentos unitários (sem \textit{swap})}\\Professor e Horário (1 turma cada)\\Sala (1 encontro; filtro rígido = lab)};
     \draw[arr] (b1) -- (b2);
     \draw[arr] (b2) -- (b3);
   \end{tikzpicture}
 
   \vspace{0.3cm}
   \begin{columns}[T,onlytextwidth]
-    \column{0.32\textwidth}
+    \column{0.305\textwidth}
       \begin{block}{\small Simulated Annealing (SA)}
         \scriptsize
         Aceita pioras temporárias com probabilidade $e^{-\Delta/T}$ (esfria ao longo da busca) para escapar de ótimos locais.
       \end{block}
-    \column{0.32\textwidth}
+    \column{0.305\textwidth}
       \begin{block}{\small Iterated Local Search (ILS)}
         \scriptsize
         Aplica perturbação aleatória na melhor solução e executa busca local aceitando só melhoras estritas.
       \end{block}
-    \column{0.32\textwidth}
+    \column{0.305\textwidth}
       \begin{block}{\small Variable Neighb.\ (VNS)}
         \scriptsize
-        Varia sistematicamente a vizinhança (\texttt{teacher}/\texttt{schedule}/\texttt{room}) e a intensidade do \textit{shake} ($k+1$).
+        Varia sistematicamente a vizinhança (professor / horário / sala) e a intensidade do \textit{shake} ($k+1$).
       \end{block}
   \end{columns}
 
