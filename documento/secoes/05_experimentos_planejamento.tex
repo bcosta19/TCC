@@ -71,6 +71,15 @@ A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3 (dez sement
   \end{tabular}
 \end{table}
 
+A Figura~\ref{fig:antes_depois} resume visualmente essa evolução entre o horário observado de 2026, a partida gulosa e a mediana do \texttt{sa\_pyoptframe} no cenário conjunto, evidenciando a eliminação dos conflitos de sala (H1), o alcance dos pisos estruturais em H8 e H12 e a redução de 36{,}7\% na penalidade suave total.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/antes_depois_e3.pdf}
+  \caption{Comparação entre o horário observado de 2026, a partida gulosa e a mediana do \texttt{sa\_pyoptframe} no cenário E3, sob os critérios formalizados do modelo. Fonte: elaborada pelo autor (2026).}
+  \label{fig:antes_depois}
+\end{figure}
+
 Na comparação pareada por semente contra o \texttt{sa2} (Wilcoxon exato), \texttt{sa\_pyoptframe} e \texttt{vns} apresentam menor custo suave ($p=0{,}010$ e $p=0{,}004$), enquanto \texttt{ils}, \texttt{vns} e \texttt{ils\_pyoptframe} ficam atrás no déficit de carga anual ($p=0{,}002$, $0{,}004$ e $0{,}002$). Pela chave completa, o \texttt{sa2} vence ILS, VNS e ILSLevels nas dez sementes; contra o SA nativo, vence quatro e perde seis. Assim, os testes por nível não equivalem a vitórias lexicográficas. A regularidade dos dois métodos de recozimento sugere investigar a contribuição da aceitação de pioras, mas a comparação não isola seu efeito nem o das fases. No \texttt{sa2}, é a primeira fase que recoze o déficit; a segunda recoze apenas o suave, sem aceitar pioras nos níveis prioritários. Não há ablação que permita atribuir a uma fase a diferença para o SA nativo.
 
 \subsubsection{Cenário E1: CC antes de SI}

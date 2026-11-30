@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" role="img" aria-label="Efeito do sequenciamento entre cursos: E3 (conjunto) vs. E1 (CC→SI) vs. E2 (SI→CC)">
+  <title>Efeito do sequenciamento entre cursos: E3 (conjunto) vs. E1 (CC→SI) vs. E2 (SI→CC)</title>
+  <defs>
+    <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }</style>
+  </defs>
+  <rect x="0.5" y="0.5" width="979" height="389" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="28" y="34" font-size="17" font-weight="700" fill="#0f172a">Efeito do sequenciamento entre cursos: E3 (conjunto) vs. E1 (CC→SI) vs. E2 (SI→CC)</text>
+  <text x="28" y="54" font-size="12" fill="#475569">Medianas de 10 sementes. Sequenciar custa +2 de déficit H12 nos dois SA e +1 conflito curricular mediano na ordem SI→CC.</text>
+  <rect x="340" y="68" width="12" height="12" rx="2.5" fill="#059669"/>
+  <text x="357" y="78" font-size="11.5" font-weight="600" fill="#1e293b">E3 — Conjunto</text>
+  <rect x="488" y="68" width="12" height="12" rx="2.5" fill="#2563eb"/>
+  <text x="505" y="78" font-size="11.5" font-weight="600" fill="#1e293b">E1 — CC antes de SI</text>
+  <rect x="636" y="68" width="12" height="12" rx="2.5" fill="#d97706"/>
+  <text x="653" y="78" font-size="11.5" font-weight="600" fill="#1e293b">E2 — SI antes de CC</text>
+  <line x1="784" y1="74" x2="806" y2="74" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="812" y="78" font-size="11.5" font-weight="600" fill="#1e293b">Piso estrutural</text>
+  <text x="258.0" y="104" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">Déficit anual de carga docente H12 (piso = 28)</text>
+  <line x1="48" y1="311.0" x2="468" y2="311.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="40" y="315.0" text-anchor="end" font-size="10.5" fill="#64748b">26</text>
+  <line x1="48" y1="255.3" x2="468" y2="255.3" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="40" y="259.3" text-anchor="end" font-size="10.5" fill="#64748b">28</text>
+  <line x1="48" y1="199.6" x2="468" y2="199.6" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="40" y="203.6" text-anchor="end" font-size="10.5" fill="#64748b">30</text>
+  <line x1="48" y1="143.9" x2="468" y2="143.9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="40" y="147.9" text-anchor="end" font-size="10.5" fill="#64748b">32</text>
+  <line x1="48" y1="311" x2="468" y2="311" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="59.8" y="255.3" width="18.2" height="55.7" rx="2.5" fill="#059669"/>
+  <text x="68.8" y="250.3" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">28</text>
+  <rect x="79.9" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#2563eb"/>
+  <text x="89.0" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <rect x="100.1" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#d97706"/>
+  <text x="109.2" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <text x="90.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">sa2</text>
+  <rect x="143.8" y="255.3" width="18.2" height="55.7" rx="2.5" fill="#059669"/>
+  <text x="152.8" y="250.3" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">28</text>
+  <rect x="163.9" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#2563eb"/>
+  <text x="173.0" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <rect x="184.1" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#d97706"/>
+  <text x="193.2" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <text x="174.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">BasicSA</text>
+  <rect x="227.8" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#059669"/>
+  <text x="236.8" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <rect x="247.9" y="157.8" width="18.2" height="153.2" rx="2.5" fill="#2563eb"/>
+  <text x="257.0" y="152.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31.5</text>
+  <rect x="268.1" y="171.7" width="18.2" height="139.3" rx="2.5" fill="#d97706"/>
+  <text x="277.2" y="166.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31</text>
+  <text x="258.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">VNS</text>
+  <rect x="311.8" y="227.4" width="18.2" height="83.6" rx="2.5" fill="#059669"/>
+  <text x="320.8" y="222.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">29</text>
+  <rect x="331.9" y="171.7" width="18.2" height="139.3" rx="2.5" fill="#2563eb"/>
+  <text x="341.0" y="166.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31</text>
+  <rect x="352.1" y="171.7" width="18.2" height="139.3" rx="2.5" fill="#d97706"/>
+  <text x="361.2" y="166.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31</text>
+  <text x="342.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ILSLevels</text>
+  <rect x="395.8" y="199.6" width="18.2" height="111.4" rx="2.5" fill="#059669"/>
+  <text x="404.8" y="194.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">30</text>
+  <rect x="415.9" y="171.7" width="18.2" height="139.3" rx="2.5" fill="#2563eb"/>
+  <text x="425.0" y="166.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31</text>
+  <rect x="436.1" y="171.7" width="18.2" height="139.3" rx="2.5" fill="#d97706"/>
+  <text x="445.2" y="166.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">31</text>
+  <text x="426.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ILS</text>
+  <line x1="48" y1="255.3" x2="468" y2="255.3" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <text x="742.0" y="104" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1e293b">Violações Hard — H8 curricular (piso = 4)</text>
+  <line x1="532" y1="311.0" x2="952" y2="311.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="315.0" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
+  <line x1="532" y1="278.5" x2="952" y2="278.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="282.5" text-anchor="end" font-size="10.5" fill="#64748b">1</text>
+  <line x1="532" y1="246.0" x2="952" y2="246.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="250.0" text-anchor="end" font-size="10.5" fill="#64748b">2</text>
+  <line x1="532" y1="213.5" x2="952" y2="213.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="217.5" text-anchor="end" font-size="10.5" fill="#64748b">3</text>
+  <line x1="532" y1="181.0" x2="952" y2="181.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="185.0" text-anchor="end" font-size="10.5" fill="#64748b">4</text>
+  <line x1="532" y1="148.5" x2="952" y2="148.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="152.5" text-anchor="end" font-size="10.5" fill="#64748b">5</text>
+  <line x1="532" y1="116.0" x2="952" y2="116.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="524" y="120.0" text-anchor="end" font-size="10.5" fill="#64748b">6</text>
+  <line x1="532" y1="311" x2="952" y2="311" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="543.8" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#059669"/>
+  <text x="552.8" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="563.9" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#2563eb"/>
+  <text x="573.0" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="584.1" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#d97706"/>
+  <text x="593.2" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <text x="574.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">sa2</text>
+  <rect x="627.8" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#059669"/>
+  <text x="636.8" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="647.9" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#2563eb"/>
+  <text x="657.0" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="668.1" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#d97706"/>
+  <text x="677.2" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <text x="658.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">BasicSA</text>
+  <rect x="711.8" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#059669"/>
+  <text x="720.8" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="731.9" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#2563eb"/>
+  <text x="741.0" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <rect x="752.1" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#d97706"/>
+  <text x="761.2" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <text x="742.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">VNS</text>
+  <rect x="795.8" y="181.0" width="18.2" height="130.0" rx="2.5" fill="#059669"/>
+  <text x="804.8" y="176.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4</text>
+  <rect x="815.9" y="164.8" width="18.2" height="146.2" rx="2.5" fill="#2563eb"/>
+  <text x="825.0" y="159.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4.5</text>
+  <rect x="836.1" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#d97706"/>
+  <text x="845.2" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <text x="826.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ILSLevels</text>
+  <rect x="879.8" y="164.8" width="18.2" height="146.2" rx="2.5" fill="#059669"/>
+  <text x="888.8" y="159.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">4.5</text>
+  <rect x="899.9" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#2563eb"/>
+  <text x="909.0" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <rect x="920.1" y="148.5" width="18.2" height="162.5" rx="2.5" fill="#d97706"/>
+  <text x="929.2" y="143.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">5</text>
+  <text x="910.0" y="329" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ILS</text>
+  <line x1="532" y1="181.0" x2="952" y2="181.0" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <text x="28" y="372" font-size="10.5" fill="#64748b">Fonte: dados/processados/experimento_oficial_2026/{e3,e1,e2}_completo/resultados.csv (eixo do déficit iniciado em 26 para destacar a distância ao piso 28).</text>
+</svg>

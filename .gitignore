@@ -53,3 +53,4 @@ pyoptframe-dev/
 # Artigos e livros obtidos localmente. O Git mantém apenas a bibliografia e
 # as instruções de obtenção em referencias/README.md.
 /referencias/arquivos/
+/referencias/*.pdf

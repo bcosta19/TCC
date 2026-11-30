@@ -1,225 +1,826 @@
-% Apresentação de defesa do TCC — compilar com pdfLaTeX ou XeLaTeX.
+% Apresentação de defesa do TCC --- compilar com pdfLaTeX, XeLaTeX ou tectonic.
 % Resultados preservados: dados/processados/experimento_oficial_2026/{e1,e2,e3}_completo/.
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[aspectratio=169,10pt]{beamer}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazilian]{babel}
+\usepackage{amsmath}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\graphicspath{{figuras/}{apresentacao/figuras/}}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, calc}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
-\usetheme{Madrid}
+% --- Paleta institucional limpa ---
+\definecolor{uffnavy}{HTML}{0F2D52}
+\definecolor{uffblue}{HTML}{1D6FA5}
+\definecolor{ufflight}{HTML}{EAF2F8}
+\definecolor{uffgreen}{HTML}{1E7A56}
+\definecolor{uffgreenbg}{HTML}{E9F7F1}
+\definecolor{uffamber}{HTML}{B4690E}
+\definecolor{uffamberbg}{HTML}{FEF5E7}
+\definecolor{uffred}{HTML}{B53838}
+\definecolor{uffredbg}{HTML}{FDEDEC}
+\definecolor{uffpurple}{HTML}{6B46C1}
+\definecolor{uffgray}{HTML}{4A5568}
+\definecolor{uffcard}{HTML}{F5F7FA}
+\definecolor{uffborder}{HTML}{CBD5E1}
+
+\usetheme{default}
 \usecolortheme{default}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamercolor{structure}{fg=uffnavy}
+\setbeamercolor{frametitle}{fg=uffnavy, bg=uffcard}
+\setbeamercolor{title}{fg=white, bg=uffnavy}
+\setbeamercolor{normal text}{fg=black!88}
+\setbeamercolor{itemize item}{fg=uffblue}
+\setbeamercolor{itemize subitem}{fg=uffgray}
+\setbeamercolor{block title}{fg=white, bg=uffnavy}
+\setbeamercolor{block body}{fg=black!88, bg=uffcard}
+
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.0ex,leftskip=0.6cm,rightskip=0.6cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+    \hfill{\scriptsize\normalfont\color{uffgray}\insertsectionhead}%
+  \end{beamercolorbox}%
+  \nointerlineskip%
+  {\color{uffblue}\hrule height 1.2pt}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=0.6cm]{normal text}%
+      \raisebox{-0.25ex}{\includegraphics[height=1.7ex]{logo-uff-azul.png}}\hspace{0.22cm}%
+      {\scriptsize\color{uffgray}Bruno Costa dos Passos $\cdot$ Meta-heurísticas para alocação no IC/UFF}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=0.6cm]{normal text}%
+      \hfill\scriptsize\color{uffgray}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+% Cartão KPI com alto contraste (legível em apresentação online)
+\newcommand{\kpicard}[3]{%
+  \begin{tikzpicture}
+    \node[draw=uffborder, rounded corners=5pt, fill=uffcard, minimum width=3.15cm, minimum height=1.45cm, align=center, inner sep=5pt] {%
+      {\Large\bfseries\color{uffnavy}#1}\\[2pt]%
+      {\scriptsize\bfseries\color{black!85}#2}\\[1pt]%
+      {\scriptsize\color{uffgray}#3}%
+    };
+  \end{tikzpicture}%
+}
 
 \title[Alocação de professores, horários e salas no IC/UFF]{Meta-heurísticas para a alocação integrada de professores, horários e salas no Instituto de Computação da UFF}
-\author[Bruno Costa dos Passos]{Bruno Costa dos Passos\\[0.5em]{\small Orientador: Igor Machado Coelho}}
-\institute[IC/UFF]{Instituto de Computação\\Universidade Federal Fluminense}
+\author[Bruno Costa dos Passos]{Bruno Costa dos Passos}
+\institute[IC/UFF]{Orientador: Prof.\ Igor Machado Coelho\\[0.4em]Instituto de Computação --- Universidade Federal Fluminense}
 \date{2026}
 
 \begin{document}
 
-\begin{frame}
-  \titlepage
+% ============================================================================
+% SLIDE 1 --- CAPA
+% ============================================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    % Banner superior com foto do prédio do IC/UFF e véu azul-marinho
+    \begin{scope}
+      \clip (current page.north west) rectangle ([yshift=-4.35cm]current page.north east);
+      \node[anchor=center, inner sep=0] at ([yshift=-2.3cm]current page.north)
+        {\includegraphics[width=\paperwidth]{ic-predio.jpg}};
+      \fill[uffnavy, opacity=0.78] (current page.north west) rectangle ([yshift=-4.35cm]current page.north east);
+    \end{scope}
+    \fill[uffblue] ([yshift=-4.35cm]current page.north west) rectangle ([yshift=-4.50cm]current page.north east);
+    % Logo branco da UFF no canto superior direito do banner
+    \node[anchor=north east] at ([xshift=-0.7cm, yshift=-0.45cm]current page.north east)
+      {\includegraphics[height=0.95cm]{logo-uff-branco.png}};
+    % Logo oficial do IC/UFF no canto inferior direito
+    \node[anchor=south east] at ([xshift=-0.75cm, yshift=0.55cm]current page.south east)
+      {\includegraphics[height=1.75cm]{logo-ic-azul.png}};
+  \end{tikzpicture}
+
+  \vspace{1.35cm}
+  \noindent\begin{minipage}{0.92\textwidth}
+    \raggedright\Large\bfseries\color{white}\inserttitle\par
+  \end{minipage}
+
+  \vspace{1.25cm}
+  \noindent{\large\bfseries\color{uffnavy}\insertauthor\par}
+  \vspace{0.32cm}
+  \noindent{\normalsize\color{uffgray}\insertinstitute\par}
+  \vspace{0.65cm}
+  \noindent{\small\color{uffgray}Trabalho de Conclusão de Curso (Ciência da Computação) $\cdot$ \insertdate\par}
 \end{frame}
 
+% ============================================================================
+% SLIDE 2 --- PREPARATIVO 1: ROTEIRO E PERGUNTAS NORTEADORAS
+% ============================================================================
 \section{Contexto}
+\begin{frame}{Roteiro da apresentação e perguntas norteadoras}
+  \centering
+  \begin{tikzpicture}[
+    rstep/.style={draw=uffblue, fill=ufflight, rounded corners=5pt, align=center, text width=2.8cm, minimum height=1.1cm, font=\scriptsize},
+    arr/.style={->, >=Stealth, thick, uffnavy}
+  ]
+    \node[rstep] (s1) at (0,0) {\textbf{1.\ Problema e regras}\\Contexto IC/UFF\\Grafo dinâmico};
+    \node[rstep] (s2) at (3.55,0) {\textbf{2.\ Dados de 2026}\\Pipeline, pisos\\e hipóteses HP3--HP7};
+    \node[rstep] (s3) at (7.1,0) {\textbf{3.\ Solução}\\Chave lexicográfica\\e meta-heurísticas};
+    \node[rstep, fill=uffnavy, text=white, draw=uffnavy] (s4) at (10.65,0) {\textbf{4.\ Experimentos}\\Cenários E1--E3,\\limites e síntese};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+  \end{tikzpicture}
 
-\begin{frame}{O problema no IC/UFF}
-  \begin{itemize}
-    \item A cada ano, o IC precisa decidir \textbf{quem} ministra cada turma, \textbf{quando} ela ocorre e \textbf{onde} acontece cada encontro.
-    \item Três públicos com objetivos em tensão:
-      \begin{itemize}
-        \item \textbf{chefia de departamento}: cobertura das disciplinas e carga anual dos docentes;
-        \item \textbf{coordenações de CC e SI}: grades sem choques para os alunos;
-        \item \textbf{instituto}: uso das salas, capacidades e recursos.
-      \end{itemize}
-    \item Construção manual: trabalhosa, difícil de auditar e de comparar alternativas.
-    \item \textbf{Objetivo}: modelo formal + meta-heurísticas para gerar e avaliar grades com os mesmos critérios da grade praticada.
-  \end{itemize}
+  \vspace{0.45cm}
+  \begin{block}{Três perguntas que norteiam este TCC}
+    \small
+    \begin{itemize}
+      \item[\textbf{P1.}] Como \textbf{formalizar e auditar} a grade anual integrada de Ciência da Computação (CC) e Sistemas de Informação (SI)?
+      \item[\textbf{P2.}] Qual o desempenho de \textbf{SA, ILS e VNS} (referência em Python vs.\ \texttt{pyoptframe}) sob avaliação lexicográfica?
+      \item[\textbf{P3.}] Planejar \textbf{CC e SI juntos} supera o planejamento sequencial (um curso antes do outro)?
+    \end{itemize}
+  \end{block}
 \end{frame}
 
-\begin{frame}{Formalização}
-  \begin{itemize}
-    \item Variante do \textit{Curriculum-Based Course Timetabling} (CB-CTT), com:
-      \begin{itemize}
-        \item atribuição de professores às turmas;
-        \item \textbf{horizonte anual} (dois semestres);
-        \item sala escolhida \textbf{por encontro};
-        \item duas grades (CC e SI) com \textbf{turmas compartilhadas};
-        \item regras locais: setores, horários fixos, descanso entre jornadas e carga mínima anual de obrigatórias (H12).
-      \end{itemize}
-    \item Turmas de outros departamentos (Cálculo, Física\ldots) entram como \textbf{referência fixa}: bloqueiam o horário dos alunos.
-    \item O critério de distância entre salas consecutivas foi retirado do escopo em acordo com o orientador.
-  \end{itemize}
-\end{frame}
+% ============================================================================
+% SLIDE 3 --- O PROBLEMA NO IC/UFF: TRÊS PÚBLICOS EM TENSÃO
+% ============================================================================
+\begin{frame}{O problema no IC/UFF: três públicos em tensão}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.54\textwidth}
+      \centering
+      \vspace{0.15cm}
+      \begin{tikzpicture}[
+        stake/.style={draw=uffblue, fill=ufflight, rounded corners=6pt, align=center, text width=2.85cm, inner sep=5pt, font=\scriptsize},
+        core/.style={draw=uffnavy, fill=uffnavy, text=white, rounded corners=8pt, align=center, text width=2.3cm, inner sep=5.5pt, font=\footnotesize\bfseries},
+        arr/.style={<->, >=Stealth, thick, uffgray}
+      ]
+        \node[core] (c) at (0,0) {Grade anual\\Quem $\cdot$ Quando\\Onde};
+        \node[stake] (s1) at (0, 2.2) {\textbf{Chefia (Departamento)}\\Cobertura de turmas\\Carga anual mínima};
+        \node[stake] (s2) at (-2.15, -1.8) {\textbf{Coordenações (CC e SI)}\\Grades sem choque\\Turmas compartilhadas};
+        \node[stake] (s3) at (2.15, -1.8) {\textbf{Instituto}\\Salas e laboratórios\\Capacidade e recursos};
 
-\section{Dados}
+        \draw[arr] (c) -- (s1);
+        \draw[arr] (c) -- (s2);
+        \draw[arr] (c) -- (s3);
+        \draw[dashed, uffborder, thick] (s1.west) to[bend right=18] (s2.north);
+        \draw[dashed, uffborder, thick] (s1.east) to[bend left=18] (s3.north);
+        \draw[dashed, uffborder, thick] (s2.east) -- (s3.west);
+      \end{tikzpicture}
 
-\begin{frame}{Pipeline de dados}
-  \begin{itemize}
-    \item Fontes: quadros de horários 2026/1 e 2026/2 (PDFs), páginas públicas de oferta e grades curriculares de CC e SI.
-    \item Pipeline reprodutível: extração $\to$ auditoria $\to$ instância; dados ausentes completados por \textbf{hipóteses provisórias documentadas} (HP3--HP7), marcadas para validação do orientador.
-    \item Instância oficial de 2026:
-      \begin{itemize}
-        \item \textbf{217 turmas físicas}: 179 do IC + 38 externas de referência;
-        \item \textbf{392 encontros} semanais; \textbf{22 salas}; \textbf{63 docentes} (58 no universo H12);
-        \item \textbf{16 grupos curriculares} por semestre; 106 turmas exclusivas de CC, 76 de SI, 35 compartilhadas.
-      \end{itemize}
-    \item Pisos estruturais dos dados: \textbf{4 conflitos curriculares inevitáveis} e \textbf{déficit H12 mínimo de 28}.
-  \end{itemize}
-\end{frame}
-
-\section{Modelagem e solução}
-
-\begin{frame}{Critérios de avaliação}
-  \begin{columns}
-    \column{0.5\textwidth}
-      \textbf{Fortes} (somadas em $V_{\mathrm{hard}}$):
-      \begin{itemize}
-        \item choque de professor, de sala e curricular;
-        \item recurso incompatível; descanso insuficiente (H11).
-        \item H1--H5 estruturais: garantidas pela representação.
-      \end{itemize}
-      \textbf{Níveis relaxados}:
-      \begin{itemize}
-        \item déficit de carga anual (H12);
-        \item excesso de capacidade (H10).
-      \end{itemize}
-    \column{0.5\textwidth}
-      \textbf{Suaves} (normalizados pelo quadro observado):
-      \begin{itemize}
-        \item dias trabalhados, janelas;
-        \item desperdício de capacidade, rodízio entre semestres;
-        \item preferências de docentes (prioridade uniforme no experimento).
-      \end{itemize}
-      \vspace{0.5em}
-      Comparação por chave lexicográfica
-      $\kappa=\bigl(V_{\mathrm{hard}},\,D_{\mathrm{H12}},\,E_{\mathrm{cap}},\,Z_1\bigr)$.
+    \column{0.44\textwidth}
+      \vspace{0.25cm}
+      \begin{block}{Motivação}
+        \small
+        A construção manual é \textbf{trabalhosa}, difícil de \textbf{auditar} e dificulta comparar alternativas entre CC e SI.
+      \end{block}
+      \vspace{0.35cm}
+      \begin{block}{Objetivo}
+        \small
+        \begin{itemize}
+          \item \textbf{Modelo formal} anual para o IC/UFF;
+          \item \textbf{Pipeline reprodutível} sobre dados reais de 2026;
+          \item \textbf{Meta-heurísticas} avaliadas pelos mesmos critérios da grade praticada.
+        \end{itemize}
+      \end{block}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Solução implementada}
-  \begin{itemize}
-    \item Representação única: professor + padrão semanal de horários + sala por encontro; movimentos integrados mantêm a consistência.
-    \item \textbf{Partida gulosa} comum a todas as buscas (até 8 candidatos por decisão).
-    \item Referência em Python: \texttt{sa2} (SA lexicográfico em \textbf{duas fases}: 20\% do orçamento recozendo H12, depois só o suave), ILS e VNS.
-    \item Nativos do pyoptframe 5.1.0: \textit{BasicSimulatedAnnealing} e \textit{ILSLevels} --- parada por \textbf{tempo} igual à mediana do \texttt{sa2} no próprio lote.
-    \item Validação estrutural independente confere cada solução retornada.
-  \end{itemize}
+% ============================================================================
+% SLIDE 4 --- PREPARATIVO 2: COMO FUNCIONA A GRADE E AS REGRAS DO IC/UFF
+% ============================================================================
+\begin{frame}{Anatomia de uma turma e mapa das regras do IC/UFF}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \textbf{\small O que decidimos para cada turma do IC}\\[5pt]
+      \begin{tikzpicture}[
+        box/.style={draw=uffnavy, fill=uffcard, rounded corners=5pt, align=left, text width=5.6cm, inner sep=6pt, font=\scriptsize},
+        enc/.style={draw=uffblue, fill=ufflight, rounded corners=4pt, align=center, text width=2.5cm, inner sep=4.5pt, font=\scriptsize}
+      ]
+        \node[box] (t) at (0, 1.45) {\textbf{Decisões por turma:}\\$\bullet$ \textbf{Professor}: dentre os habilitados\\$\bullet$ \textbf{Padrão semanal}: dias do setor e paridade do semestre (ímpar/par)};
+        \node[enc] (e1) at (-1.45, -0.25) {\textbf{Encontro 1}\\Ter 09--11h\\Sala comum};
+        \node[enc] (e2) at (1.45, -0.25) {\textbf{Encontro 2}\\Qui 09--11h\\Laboratório (\texttt{L})};
+        \draw[->, >=Stealth, thick, uffgray] (t.south) -- (e1.north);
+        \draw[->, >=Stealth, thick, uffgray] (t.south) -- (e2.north);
+      \end{tikzpicture}
+
+      \vspace{0.25cm}
+      {\scriptsize\color{uffgray}\textbf{Turmas externas} (Cálculo, Física\ldots) entram como \textbf{referência fixa}: bloqueiam o horário dos alunos de CC e SI.}
+
+    \column{0.51\textwidth}
+      \textbf{\small Regras traduzidas em 4 grupos}\\[5pt]
+      \begin{tikzpicture}[
+        grp/.style={rounded corners=5pt, align=left, text width=6.2cm, inner sep=5pt, font=\scriptsize}
+      ]
+        \node[grp, draw=uffborder, fill=uffcard] at (0, 2.7)
+          {\textbf{\color{uffnavy}Estruturais (H1--H5)} --- garantidas nos domínios\\
+           Habilitação, carga semanal, setores, paridade e fixas.};
+        \node[grp, draw=uffred, fill=uffredbg] at (0, 1.5)
+          {\textbf{\color{uffred}Fortes verificadas (H6--H9, H11)}\\
+           Choques de sala, docente e curricular (H8), lab e descanso $<$11h (H11).};
+        \node[grp, draw=uffamber, fill=uffamberbg] at (0, 0.3)
+          {\textbf{\color{uffamber}Metas prioritárias relaxadas (H12, H10)}\\
+           Mínimo anual de obrigatórias (3/ano) e capacidade de sala.};
+        \node[grp, draw=uffgreen, fill=uffgreenbg] at (0, -0.9)
+          {\textbf{\color{uffgreen}Qualidade / conforto (5 critérios suaves)}\\
+           Dias no campus, janelas, assentos vazios, rodízio par/ímpar e preferências.};
+      \end{tikzpicture}
+  \end{columns}
 \end{frame}
 
+% ============================================================================
+% SLIDE 5 --- DO CB-CTT CLÁSSICO AO GRAFO DE CONFLITOS DINÂMICO
+% ============================================================================
+\begin{frame}{Do CB-CTT clássico ao grafo de conflitos dinâmico}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw=uffborder, rounded corners=6pt, fill=uffcard, inner sep=6pt},
+    turma/.style={circle, draw=uffnavy, fill=white, minimum size=0.72cm, font=\scriptsize\bfseries},
+    prof/.style={font=\scriptsize\bfseries, fill=ufflight, rounded corners=2pt, inner sep=2pt},
+    conf/.style={thick, uffred},
+    okedge/.style={thick, dashed, uffgreen}
+  ]
+    % Esquerda: CB-CTT clássico
+    \node[box, minimum width=5.9cm, minimum height=3.5cm] (leftbox) at (-3.6, -0.05) {};
+    \node[font=\footnotesize\bfseries\color{uffnavy}] at (-3.6, 1.4) {CB-CTT clássico (grafo estático)};
+    \node[turma] (c1) at (-5.3, 0.36) {T1};
+    \node[turma] (c2) at (-3.6, 0.36) {T2};
+    \node[turma] (c3) at (-1.9, 0.36) {T3};
+    \node[prof] at (-5.3, -0.58) {Prof.\ A};
+    \node[prof] at (-3.6, -0.58) {Prof.\ B};
+    \node[prof] at (-1.9, -0.58) {Prof.\ A};
+    \draw[conf] (c1) to[bend left=24] node[above, font=\scriptsize\color{uffred}]{choque fixo} (c3);
+    \node[font=\scriptsize\color{uffgray}, align=center, text width=5.4cm] at (-3.6, -1.32) {Docente fixo na entrada $\to$ arestas estáticas};
+
+    % Direita: IC/UFF dinâmico
+    \node[box, draw=uffblue, fill=ufflight!45, minimum width=6.6cm, minimum height=3.5cm] (rightbox) at (3.45, -0.05) {};
+    \node[font=\footnotesize\bfseries\color{uffnavy}] at (3.45, 1.4) {IC/UFF: professor é variável de decisão};
+    \node[turma] (d1) at (1.45, 0.36) {T1};
+    \node[turma] (d2) at (3.45, 0.36) {T2};
+    \node[turma, draw=uffblue, fill=uffamberbg] (d3) at (5.45, 0.36) {T3};
+    \node[prof] at (1.45, -0.58) {Prof.\ A};
+    \node[prof] at (3.45, -0.58) {Prof.\ B};
+    \node[prof, fill=uffamberbg, text=uffamber] at (5.45, -0.58) {A $\to$ B};
+    \draw[okedge] (d1) to[bend left=22] node[above, font=\scriptsize\color{uffgreen}]{conflito some} (d3);
+    \draw[conf] (d2) to[bend right=18] node[below, font=\scriptsize\color{uffred}, yshift=1pt]{novo conflito} (d3);
+    \node[font=\scriptsize\color{uffnavy}, align=center, text width=6.2cm] at (3.45, -1.32) {Altera conflitos + \textbf{H11}, \textbf{H12}, \textbf{janelas} e \textbf{rodízio}};
+  \end{tikzpicture}
+
+  \vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{CB-CTT} (\textit{Curriculum-Based Course Timetabling}): problema NP-difícil que estende a coloração de grafos.
+        \item \textbf{Horizonte anual}: 2026/1 e 2026/2 acoplados por carga anual (H12) e rodízio docente.
+      \end{itemize}
+    \column{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Recorte de escopo}: partiu da ideia de minimizar distância entre salas consecutivas, refocado no \textit{timetabling} integrado (docente, horário, capacidade e laboratório).
+        \item \textbf{Duas grades acopladas}: CC e SI com 35 turmas compartilhadas.
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 6 --- PIPELINE DE DADOS E INSTÂNCIA OFICIAL DE 2026
+% ============================================================================
+\section{Dados}
+\begin{frame}{Pipeline de dados e radiografia da instância de 2026}
+  \centering
+  \begin{tikzpicture}[
+    pstep/.style={draw=uffblue, fill=ufflight, rounded corners=5pt, align=center, text width=2.7cm, minimum height=1.0cm, font=\scriptsize},
+    pwarn/.style={draw=uffamber, fill=uffamberbg, rounded corners=5pt, align=center, text width=2.85cm, minimum height=1.0cm, font=\scriptsize},
+    arr/.style={->, >=Stealth, thick, uffnavy}
+  ]
+    \node[pstep] (a) at (0,0) {\textbf{Fontes públicas}\\PDFs 2026/1 e 2026/2\\Oferta web $\cdot$ Grades};
+    \node[pstep] (b) at (3.45,0) {\textbf{Extração e auditoria}\\Normalização +\\checagem estrutural};
+    \node[pwarn] (c) at (7.0,0) {\textbf{HP3--HP7 provisórias}\\Lacunas documentadas\\para revisão};
+    \node[pstep, fill=uffnavy, text=white, draw=uffnavy] (d) at (10.55,0) {\textbf{Instância oficial}\\JSON único +\\baseline observado};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+
+  \vspace{0.3cm}
+  \kpicard{217}{Turmas físicas}{179 IC + 38 externas}\hspace{0.2cm}%
+  \kpicard{392}{Encontros}{média $\approx$1{,}8 por turma}\hspace{0.2cm}%
+  \kpicard{22}{Salas}{comuns + labs (\texttt{L})}\hspace{0.2cm}%
+  \kpicard{63}{Docentes}{58 permanentes (H12)}
+
+  \vspace{0.26cm}
+  \begin{tikzpicture}
+    \node[draw=uffgreen, fill=uffgreenbg, rounded corners=5pt, text width=13.2cm, inner sep=6pt, font=\scriptsize] {%
+      \textbf{\color{uffgreen}Pisos estruturais (sob HP6--HP7):}\;
+      \textbf{Hard = 4} (turmas fixas em SI: espelho \texttt{TCC00332 $\times$ TCC00354}) \;$\cdot$\;
+      \textbf{Déficit H12 = 28} (fluxo máximo / \textit{b-matching}, cap.\ 3/docente).\\[2pt]
+      \textbf{\color{uffnavy}Baseline observado (2026):}\;
+      \textbf{Hard = 15} (12 conflitos curriculares em SI + 3 outros) \;$\cdot$\;
+      \textbf{Déficit = 48} (regra de 3 obrig./ano adotada no modelo).
+    };
+  \end{tikzpicture}
+
+  \vspace{0.08cm}
+  {\scriptsize\color{uffgray}Por curso, as 217 turmas físicas dividem-se em \textbf{106 exclusivas de CC}, \textbf{76 exclusivas de SI} e \textbf{35 compartilhadas}.}
+\end{frame}
+
+% ============================================================================
+% SLIDE 7 --- PREPARATIVO 3: OBSERVADO VS. HIPÓTESES PROVISÓRIAS (HP3--HP7)
+% ============================================================================
+\begin{frame}{O que é dado observado vs.\ hipóteses provisórias (HP3--HP7)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.42\textwidth}
+      \begin{block}{Dados observados diretamente}
+        \small
+        \begin{itemize}
+          \item Quadros oficiais 2026/1 e 2026/2 (PDFs);
+          \item Páginas públicas de oferta e vagas;
+          \item Grades curriculares de CC e SI (16 grupos/semestre);
+          \item 38 turmas externas fixas como referência;
+          \item Auditoria estrutural e suíte automatizada de testes.
+        \end{itemize}
+      \end{block}
+
+    \column{0.56\textwidth}
+      \begin{block}{Lacunas cobertas por HP3--HP7 (pendentes de validação)}
+        \scriptsize
+        \renewcommand{\arraystretch}{1.22}
+        \begin{tabular}{@{}p{2.0cm}p{5.0cm}@{}}
+          \textbf{HP3 Capacidade} & Maior número de vagas observado na sala em 2026 \\
+          \textbf{HP4 Laboratório} & Exigido quando o encontro ocorreu em sala \texttt{L*} \\
+          \textbf{HP5 Setor/dias} & Planilha de 2025 ou afinidade entre 13 setores \\
+          \textbf{HP6 Habilitação} & Docente que ministrou a disciplina em 2025/2026 \\
+          \textbf{HP7 Univ.\ H12} & 58 permanentes do IC (exclui substitutos/afastados) \\
+        \end{tabular}
+      \end{block}
+      \vspace{0.18cm}
+      \begin{tikzpicture}
+        \node[draw=uffamber, fill=uffamberbg, rounded corners=5pt, text width=7.2cm, inner sep=5pt, font=\scriptsize] {%
+          \textbf{\color{uffamber}Separação instância $\times$ algoritmo:} substituir HP3--HP7 por dados institucionais altera \textbf{apenas a entrada}, não o modelo nem os solvers. {\color{uffgray}(HP1--HP2 já foram resolvidas na modelagem.)}
+        };
+      \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 8 --- FORMULAÇÃO MATEMÁTICA RESUMIDA
+% ============================================================================
+\section{Modelagem e solução}
+\begin{frame}{Formulação matemática resumida}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+      \begin{block}{3 variáveis binárias de decisão}
+        \scriptsize
+        \begin{itemize}
+          \item $x_{c,p} \in \{0,1\}$: turma $c$ atribuída ao docente $p \in \mathcal{P}_c$ \textbf{(Quem)}
+          \item $y_{c,q} \in \{0,1\}$: turma $c$ usa o padrão semanal $q \in \mathcal{Q}_c$ \textbf{(Quando)}
+          \item $z_{c,m,r} \in \{0,1\}$: encontro $m$ de $c$ usa a sala $r \in \mathcal{R}_{c,m}$ \textbf{(Onde)}
+        \end{itemize}
+        {\color{uffgray}Ocupação da turma no slot $h$: $u_{c,h} = \sum_{q:\, h \in H_q} y_{c,q}$.}
+      \end{block}
+
+      \vspace{0.18cm}
+      \begin{block}{Objetivo suave ($Z$) e energia ($E$)}
+        \scriptsize
+        \[
+          \min Z = -\Phi_{\mathrm{pref}} + \Phi_{\mathrm{dias}} + \Phi_{\mathrm{jan}} + \Phi_{\mathrm{cap}} + \Phi_{\mathrm{rod}}
+        \]
+        {\color{uffgray}Normalizado no observado em $Z_1$. Nos nativos do \texttt{pyoptframe}:}
+        \[
+          E(s) = 10^9 V_{\mathrm{hard}} + 10^6 D_{\mathrm{H12}} + 10^3 E_{\mathrm{cap}} + Z_1
+        \]
+      \end{block}
+
+    \column{0.52\textwidth}
+      \begin{tikzpicture}[
+        fbox/.style={rounded corners=5pt, align=left, text width=6.35cm, inner sep=5.5pt, font=\scriptsize}
+      ]
+        \node[fbox, draw=uffborder, fill=uffcard] (f1) at (0, 0)
+          {\textbf{\color{uffnavy}Estruturais (H1--H5) --- garantidas pelos domínios}\\[3pt]
+           $\sum_{p\in\mathcal{P}_c} x_{c,p}=1$,\;\; $\sum_{q\in\mathcal{Q}_c} y_{c,q}=1$,\;\; $\sum_{r\in\mathcal{R}_{c,m}} z_{c,m,r}=1$\\[2pt]
+           {\color{uffgray}(exceto cotutorias fixas; H4 fixas e H5 setor no domínio $\mathcal{Q}_c$).}};
+
+        \node[fbox, draw=uffred, fill=uffredbg, below=0.24cm of f1] (f2)
+          {\textbf{\color{uffred}Fortes verificadas (H6--H9, H11)}\\[3pt]
+           Ex.\ choque docente (H6): $\sum_{c:\,\sigma(c)=\sigma} x_{c,p}\, u_{c,h} \le 1$\\[2pt]
+           Análogo p/ sala (H7), grupo (H8), descanso $\ge 11$h (H11) e lab (H9).\\[2pt]
+           {\color{uffnavy}\textbf{Nota:} o produto $x_{c,p}\,u_{c,h}$ traduz o grafo dinâmico (sem linearização MILP).}};
+
+        \node[fbox, draw=uffamber, fill=uffamberbg, below=0.24cm of f2] (f3)
+          {\textbf{\color{uffamber}Metas relaxadas na instância oficial (H12 e H10)}\\[3pt]
+           $D_{\mathrm{H12}} = \sum_{p\in\mathcal{P}^{\mathrm{H12}}} \max\{0,\; 3 - L_p(s)\}$\\[2pt]
+           $E_{\mathrm{cap}} = \sum_{(c,r)\text{ usados}} \max\{0,\; n_c - \operatorname{cap}_r\}$};
+      \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 9 --- CRITÉRIOS DE AVALIAÇÃO: CHAVE LEXICOGRÁFICA
+% ============================================================================
+\begin{frame}{Critérios de avaliação: chave lexicográfica (menor é melhor)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.57\textwidth}
+      {\scriptsize\color{uffgray}Ordem estrita de comparação:\; {\color{uffnavy}$\kappa = (V_{\mathrm{hard}},\, D_{\mathrm{H12}},\, E_{\mathrm{cap}},\, Z_1)$}}\\[4pt]
+      \begin{tikzpicture}[
+        lvl/.style={rounded corners=5pt, align=left, text width=7.0cm, inner sep=5.5pt, font=\scriptsize}
+      ]
+        \node[lvl, draw=uffred, fill=uffredbg] at (0, 3.1)
+          {\textbf{\color{uffred}1.\ $V_{\mathrm{hard}}$ --- Violações fortes}\\
+           Choques (sala, docente, H8), lab incompatível, descanso $<$11h (H11).};
+
+        \node[lvl, draw=uffamber, fill=uffamberbg] at (0, 1.95)
+          {\textbf{\color{uffamber}2.\ $D_{\mathrm{H12}}$ --- Déficit de carga anual (relaxada)}\\
+           Soma de obrigatórias faltantes abaixo de 3/ano nos 58 docentes.};
+
+        \node[lvl, draw=uffblue, fill=ufflight] at (0, 0.8)
+          {\textbf{\color{uffblue}3.\ $E_{\mathrm{cap}}$ --- Excesso de capacidade H10 (relaxada)}\\
+           Alunos acima da sala. Começa em \textbf{0 por construção de HP3}.};
+
+        \node[lvl, draw=uffgreen, fill=uffgreenbg] at (0, -0.45)
+          {\textbf{\color{uffgreen}4.\ $Z_1$ --- Custo suave normalizado pelo observado}\\
+           Dias ($+$), janelas ($+$), assentos vazios ($+$), rodízio ($+$), preferências ($-$).};
+      \end{tikzpicture}
+
+    \column{0.41\textwidth}
+      \vspace{0.15cm}
+      \begin{block}{Por que lexicográfica?}
+        \small
+        \textbf{Prioridade estrita}: não existe compensação entre níveis (evita calibrar pesos arbitrários entre conflitos e conforto).
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{Normalização (régua = 3{,}000)}
+        \scriptsize
+        Cada critério suave é dividido pelo valor no observado (pesos iguais $w_i=1$):
+        \[
+          4 \times (+1) \;+\; 1 \times (-1) \;=\; 3{,}000
+        \]
+        \textbf{Trade-off:} como há 46 janelas e 233 dias no baseline, 1 janela passa a valer $\approx$5$\times$ 1 dia trabalhado.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 9 --- PREPARATIVO 4: PARTIDA GULOSA, MOVIMENTOS E META-HEURÍSTICAS
+% ============================================================================
+\begin{frame}{Como a busca funciona: partida e meta-heurísticas}
+  \centering
+  \begin{tikzpicture}[
+    bx/.style={rounded corners=5pt, align=center, inner sep=5pt, font=\scriptsize},
+    arr/.style={->, >=Stealth, thick, uffnavy}
+  ]
+    \node[bx, draw=uffborder, fill=uffcard, text width=2.85cm] (b1) at (0,0) {\textbf{Horário observado}\\Hard 15 $\cdot$ H12 48\\Suave 3{,}000};
+    \node[bx, draw=uffblue, fill=ufflight, text width=3.55cm] (b2) at (4.1,0) {\textbf{1 passada gulosa comum}\\Até 8 cand./decisão (3.186 aval.)\\Hard \textbf{5} $\cdot$ H12 \textbf{33} $\cdot$ Suave \textbf{2{,}264}};
+    \node[bx, draw=uffnavy, fill=uffnavy, text=white, text width=4.3cm] (b3) at (9.1,0) {\textbf{3 movimentos unitários (sem \textit{swap})}\\\texttt{teacher} (1 turma) $\cdot$ \texttt{schedule} (1 turma)\\\texttt{room} (1 encontro; filtro rígido = lab)};
+    \draw[arr] (b1) -- (b2);
+    \draw[arr] (b2) -- (b3);
+  \end{tikzpicture}
+
+  \vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      \begin{block}{\small Simulated Annealing (SA)}
+        \scriptsize
+        Aceita pioras temporárias com probabilidade $e^{-\Delta/T}$ (esfria ao longo da busca) para escapar de ótimos locais.
+      \end{block}
+    \column{0.32\textwidth}
+      \begin{block}{\small Iterated Local Search (ILS)}
+        \scriptsize
+        Aplica perturbação aleatória na melhor solução e executa busca local aceitando só melhoras estritas.
+      \end{block}
+    \column{0.32\textwidth}
+      \begin{block}{\small Variable Neighb.\ (VNS)}
+        \scriptsize
+        Varia sistematicamente a vizinhança (\texttt{teacher}/\texttt{schedule}/\texttt{room}) e a intensidade do \textit{shake} ($k+1$).
+      \end{block}
+  \end{columns}
+
+  \vspace{0.25cm}
+  \begin{tikzpicture}
+    \node[draw=uffblue, fill=ufflight!60, rounded corners=5pt, text width=13.2cm, inner sep=5.5pt, font=\scriptsize] {%
+      \textbf{\color{uffnavy}Por que Python próprio vs.\ \texttt{pyoptframe} 5.1.0?}\;
+      No \texttt{pyoptframe}, o motor da meta-heurística roda em \textbf{C++}, mas chama o \textbf{avaliador e os movimentos em Python} (com cópia de solução por passo) --- o que reduz a vazão de avaliações por segundo.
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ============================================================================
+% SLIDE 10 --- DESENHO DAS META-HEURÍSTICAS E O sa2 EM DUAS FASES
+% ============================================================================
+\begin{frame}{Desenho das meta-heurísticas e o \texttt{sa2} em 2 fases}
+  \centering
+  \begin{tikzpicture}[
+    phase/.style={rounded corners=4pt, minimum height=0.88cm, align=center, font=\scriptsize\bfseries}
+  ]
+    \node[phase, fill=uffamberbg, draw=uffamber, text=uffamber, minimum width=4.0cm] (p1) at (-3.9, 0) {Fase 1 (20\% do orçamento)\\Recoze $D_{\mathrm{H12}}$ ($Z_1$ mantido em $T_0$)};
+    \node[phase, fill=uffgreenbg, draw=uffgreen, text=uffgreen, minimum width=8.0cm] (p2) at (2.4, 0) {Fase 2 (80\%) --- Congela $D_{\mathrm{H12}}$ e recoze apenas o suave $Z_1$};
+  \end{tikzpicture}
+
+  \vspace{0.12cm}
+  {\scriptsize\color{uffgray}\textbf{\texttt{sa2} (Python):} decide pelo 1\textsuperscript{o} nível que muda $\cdot$ pioras lexicográficas em \textbf{Hard e H10} nunca são aceitas $\cdot$ $T_0,T_f$ calibrados para 50\% $\to$ 1\% da piora mediana (200 amostras).\par}
+
+  \vspace{0.22cm}
+  \renewcommand{\arraystretch}{1.2}
+  \scriptsize
+  \begin{tabular}{@{}p{2.1cm}p{2.2cm}p{4.7cm}p{3.4cm}@{}}
+    \toprule
+    \textbf{Algoritmo} & \textbf{Motor} & \textbf{Estratégia de busca} & \textbf{Característica-chave} \\
+    \midrule
+    \texttt{sa2} & Python (ref.) & Metropolis \textbf{por nível} em 2 fases (20\% H12 + 80\% suave) & Sem ablação das fases \\
+    \texttt{sa\_pyopt.} & \textit{BasicSA} (C++) & 1 fase sobre escalar ($10^9/10^6/10^3/1$); $T$ no suave & Peso $10^6$ restringe pioras H12 \\
+    \texttt{ils} & Python (ref.) & Perturbação fixa (3 mov.\ mistos) + descida aleatória (30) & Só aceita melhora estrita \\
+    \texttt{ils\_pyopt.} & \textit{ILSLevels} (C++) & Perturbação por níveis (até 3) + descida aleatória (30) & Reinício enquanto há tempo \\
+    \texttt{vns} & Python (ref.) & \textit{Shake} $k+1$ na vizinhança $k \in \{0,1,2\}$ + descida (30) & Volta $k=0$ se melhorar \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================================
+% SLIDE 11 --- PROTOCOLO EXPERIMENTAL E CENÁRIOS E1--E3
+% ============================================================================
 \section{Experimentos}
+\begin{frame}{Protocolo experimental e cenários de integração (E1--E3)}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\scriptsize\color{uffgray}Simula o dilema prático: fechar CC e SI \textbf{em sequência} vs.\ \textbf{em conjunto}.}\\[6pt]
+      \begin{tikzpicture}[
+        blk/.style={rounded corners=4pt, minimum height=0.68cm, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+        arr/.style={->, >=Stealth, thick, uffgray}
+      ]
+        % E1
+        \node[font=\scriptsize\bfseries\color{uffnavy}, anchor=east] at (-0.1, 1.55) {E1};
+        \node[blk, fill=ufflight, draw=uffblue, minimum width=2.45cm] (e1a) at (1.25, 1.55) {CC + comp.\ (50\%)};
+        \node[blk, fill=uffcard, draw=uffborder, minimum width=1.95cm] (e1b) at (4.55, 1.55) {SI (50\%)};
+        \draw[arr] (e1a) -- node[above, font=\scriptsize\color{uffamber}]{congela} (e1b);
 
-\begin{frame}{Protocolo}
-  \begin{itemize}
-    \item \textbf{10 sementes de avaliação} (101--1010), separadas das 3 de calibração; 6 processos em paralelo.
-    \item Orçamento: \textbf{100 mil avaliações} no total (referência); nativos com o tempo mediano do \texttt{sa2} no lote: E1 534 s, E2 446 s e E3 470 s.
-    \item Máquina: Ryzen 7 7735HS, 16 núcleos lógicos, 5.596 MB, Python 3.14.7, pyoptframe 5.1.0; cada lote grava ambiente e \textit{commit}.
-    \item Análise: comparação lexicográfica por semente + \textbf{Wilcoxon pareado bilateral exato} em hard, H12 e suave, sem correção para comparações múltiplas.
-    \item Três cenários de integração: \textbf{E1} (CC antes de SI), \textbf{E2} (SI antes de CC), \textbf{E3} (conjunto).
-    \item E1/E2: metade do orçamento por etapa; compartilhadas otimizadas primeiro e \textbf{congeladas na segunda etapa}.
-  \end{itemize}
+        % E2
+        \node[font=\scriptsize\bfseries\color{uffnavy}, anchor=east] at (-0.1, 0.5) {E2};
+        \node[blk, fill=ufflight, draw=uffblue, minimum width=2.45cm] (e2a) at (1.25, 0.5) {SI + comp.\ (50\%)};
+        \node[blk, fill=uffcard, draw=uffborder, minimum width=1.95cm] (e2b) at (4.55, 0.5) {CC (50\%)};
+        \draw[arr] (e2a) -- node[above, font=\scriptsize\color{uffamber}]{congela} (e2b);
+
+        % E3
+        \node[font=\scriptsize\bfseries\color{uffgreen}, anchor=east] at (-0.1, -0.55) {E3};
+        \node[blk, fill=uffgreenbg, draw=uffgreen, text=uffgreen, minimum width=5.5cm] (e3) at (2.78, -0.55) {CC + SI juntos (100\% do orçamento)};
+      \end{tikzpicture}
+
+      \vspace{0.28cm}
+      \scriptsize
+      \textbf{Ambiente gravado por lote:} Ryzen 7 7735HS (6 processos paralelos), Python 3.14.7, \texttt{pyoptframe} 5.1.0, \textit{commit} fixado.
+
+    \column{0.46\textwidth}
+      \begin{block}{Desenho estatístico e orçamento}
+        \small
+        \begin{itemize}
+          \item \textbf{10 sementes} de avaliação (101--1010), separadas das 3 de calibração.
+          \item \textbf{Orçamento}: 100 mil aval.\ (Python); nativos param no \textbf{tempo mediano do \texttt{sa2}} no lote (E1 534\,s $\cdot$ E2 446\,s $\cdot$ E3 470\,s).
+          \item \textbf{Análise}: vitória lexicográfica por semente + \textbf{Wilcoxon pareado bilateral exato} por nível (poucas amostras, sem normalidade; exploratório, sem correção múltipla).
+        \end{itemize}
+      \end{block}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Resultados do cenário E3 (otimização conjunta)}
+% ============================================================================
+% SLIDE 12 --- RESULTADOS NO CENÁRIO E3
+% ============================================================================
+\begin{frame}{Resultados em E3: otimização conjunta (medianas, $n=10$)}
   \begin{table}
     \centering\small
     \begin{tabular}{lrrrrr}
       \toprule
-      \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déf.\ H12} & \textbf{Suave} & \textbf{Aval.} & \textbf{s} \\
+      \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déf.\ H12} & \textbf{Suave} & \textbf{Aval.} & \textbf{Tempo (s)} \\
       \midrule
       Horário observado     & 15    & 48 & 3{,}000 & ---     & --- \\
       Partida gulosa        & 5     & 33 & 2{,}264 & 3.186   & --- \\
       \midrule
       \texttt{ils}            & 4{,}5 & 30 & 2{,}232 & 100.000 & 524 \\
-      \texttt{ils\_pyopt.}    & 4     & 29 & 2{,}020 & 77.788  & 470 \\
-      \texttt{sa2}            & 4     & 28 & 2{,}126 & 100.000 & 470 \\
-      \texttt{sa\_pyopt.}     & 4     & 28 & 1{,}898 & 60.152  & 470 \\
-      \texttt{vns}            & 4     & 30 & 1{,}939 & 100.000 & 579 \\
+      \texttt{ils\_pyopt.}    & \textbf{\color{uffgreen}4}     & 29 & 2{,}020 & 77.788  & 470 \\
+      \texttt{vns}            & \textbf{\color{uffgreen}4}     & 30 & 1{,}939 & 100.000 & 579 \\
+      \texttt{sa2}            & \textbf{\color{uffgreen}4}     & \textbf{\color{uffgreen}28} & 2{,}126 & 100.000 & 470 \\
+      \texttt{sa\_pyopt.}     & \textbf{\color{uffgreen}4}     & \textbf{\color{uffgreen}28} & \textbf{\color{uffblue}1{,}898} & 60.152  & 470 \\
       \bottomrule
     \end{tabular}
   \end{table}
-  \begin{itemize}
-    \item Pisos: hard 4 (conflitos inevitáveis, todos em SI) e déficit 28 --- \texttt{sa2} atinge ambos em \textbf{todas} as sementes.
-    \item SA nativo atinge ambos os pisos em \textbf{8 de 10} sementes, com $\approx$40\% menos avaliações na mediana; menor suave ($p=0{,}010$).
-    \item Pela chave completa, \texttt{sa2} vence ILS/VNS/ILSLevels nas dez sementes e o SA nativo em quatro. Os valores de $p$ são por nível, não por vitória lexicográfica.
-  \end{itemize}
+
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      \begin{tikzpicture}
+        \node[draw=uffgreen, fill=uffgreenbg, rounded corners=5pt, text width=3.9cm, inner sep=5pt, font=\scriptsize] {%
+          \textbf{\color{uffgreen}\texttt{sa2}: 10/10 nos pisos}\\
+          Atinge Hard 4 e H12 28 em \textbf{todas} as sementes; 10$\times$0 em ILS/VNS/ILSLevels.
+        };
+      \end{tikzpicture}
+    \column{0.32\textwidth}
+      \begin{tikzpicture}
+        \node[draw=uffblue, fill=ufflight, rounded corners=5pt, text width=3.9cm, inner sep=5pt, font=\scriptsize] {%
+          \textbf{\color{uffblue}SA nativo: 8/10 nos pisos}\\
+          $\approx$40\% menos aval.\ (ponte C++$\leftrightarrow$Python); menor suave ($p=0{,}010$).
+        };
+      \end{tikzpicture}
+    \column{0.32\textwidth}
+      \begin{tikzpicture}
+        \node[draw=uffamber, fill=uffamberbg, rounded corners=5pt, text width=3.9cm, inner sep=5pt, font=\scriptsize] {%
+          \textbf{\color{uffamber}Placar lexicográfico: 4 $\times$ 6}\\
+          \texttt{sa2} vence 4 e perde 6 para SA nativo; $p=0{,}010$ testa \textbf{só o suave}.
+        };
+      \end{tikzpicture}
+  \end{columns}
+
+  \vspace{0.08cm}
+  {\scriptsize\color{uffgray}Nota: $E_{\mathrm{cap}}$ (H10) tem mediana 0 em todos os métodos (ocorrem valores $>0$ em sementes isoladas de \texttt{ils}, \texttt{vns} e \texttt{ils\_pyopt.}).}
 \end{frame}
 
-\begin{frame}{Cenários de sequenciação: E1 e E2 vs.\ E3}
-  \begin{table}
-    \centering\small
-    \begin{tabular}{llrrr}
-      \toprule
-      \textbf{Cenário} & \textbf{Algoritmo} & \textbf{Hard} & \textbf{Déf.\ H12} & \textbf{Suave} \\
-      \midrule
-      E1 (CC $\to$ SI) & \texttt{sa2}        & 4 & 30 & 2{,}195 \\
+% ============================================================================
+% SLIDE 13 --- CENÁRIOS E1 E E2 VS. E3 (FOCO NOS DOIS SA)
+% ============================================================================
+\begin{frame}{Cenários E1 e E2 vs.\ E3: impacto da sequenciação nos dois SA}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar, bar width=11pt,
+          width=6.4cm, height=4.45cm,
+          ylabel={Mediana em 10 sementes},
+          xtick={1,2,3},
+          xticklabels={E1 (CC/SI), E2 (SI/CC), E3 (Conj.)},
+          xmin=0.45, xmax=3.55,
+          ymin=0, ymax=36,
+          nodes near coords,
+          every node near coord/.append style={font=\scriptsize\bfseries},
+          tick label style={font=\scriptsize}, label style={font=\scriptsize},
+          legend style={font=\scriptsize, at={(0.5,1.04)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=8pt}},
+          area legend,
+          ymajorgrids=true, grid style={gray!20},
+          extra y ticks={28},
+          extra y tick labels={},
+          extra y tick style={ymajorgrids=true, grid style={dashed, thick, uffgreen}}
+        ]
+          \addplot[fill=uffnavy!85, draw=uffnavy] coordinates {(1,30) (2,30) (3,28)};
+          \addlegendentry{Déf.\ H12 (SA)}
+          \addplot[fill=uffred!75, draw=uffred] coordinates {(1,4) (2,5) (3,4)};
+          \addlegendentry{Hard (SA)}
+        \end{axis}
+      \end{tikzpicture}
+
+      \vspace{0.08cm}
+      {\scriptsize\color{uffgreen}Linha tracejada: piso estrutural de H12 (28).\par}
+
+    \column{0.48\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}llrrr@{}}
+        \toprule
+        \textbf{Cenário} & \textbf{Método} & \textbf{Hard} & \textbf{H12} & \textbf{Suave} \\
+        \midrule
+        E1 (CC$\to$SI) & \texttt{sa2} & 4 & 30 & 2{,}195 \\
                        & \texttt{sa\_pyopt.} & 4 & 30 & 1{,}929 \\
-      E2 (SI $\to$ CC) & \texttt{sa2}        & 5 & 30 & 2{,}165 \\
-                       & \texttt{sa\_pyopt.} & 5 & 30 & 1{,}845 \\
-      E3 (conjunto)    & \texttt{sa2}        & 4 & 28 & 2{,}126 \\
-                       & \texttt{sa\_pyopt.} & 4 & 28 & 1{,}898 \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  \begin{itemize}
-    \item Nos \textbf{dois SA}, sequenciar aumenta o déficit mediano de 28 para 30 nas duas ordens.
-    \item E1 preserva o piso hard nos dois SA; em E2, todos os métodos têm \textbf{um conflito adicional na mediana}.
-    \item E3 é favorecido nas condições estudadas; não se isolam os efeitos do congelamento, da ativação de H8 e da divisão do orçamento.
-  \end{itemize}
+        E2 (SI$\to$CC) & \texttt{sa2} & \textbf{\color{uffred}5} & 30 & 2{,}165 \\
+                       & \texttt{sa\_pyopt.} & \textbf{\color{uffred}5} & 30 & 1{,}845 \\
+        E3 (conjunto)  & \texttt{sa2} & \textbf{\color{uffgreen}4} & \textbf{\color{uffgreen}28} & 2{,}126 \\
+                       & \texttt{sa\_pyopt.} & \textbf{\color{uffgreen}4} & \textbf{\color{uffgreen}28} & 1{,}898 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.22cm}
+      \begin{itemize}
+        \item Nos \textbf{dois SA}, sequenciar eleva o déficit de \textbf{28 $\to$ 30} (em ILS/VNS: $+1$ e $+1{,}5$).
+        \item Em \textbf{E2}, surge \textbf{+1 conflito hard} na mediana (em CC).
+        \item \textbf{Rigor causal}: E3 é favorecido, mas não isolamos congelamento, ativação de H8 e divisão de orçamento.
+      \end{itemize}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Um resultado de modelagem: H8 e seções alternativas}
-  \begin{itemize}
-    \item Instância oficial: 12 conflitos curriculares, todos em SI. Diagnóstico anterior do \textbf{piloto sintético}: dez sobreposições, com escolhas de seções sem choque nos grupos daquele recorte.
-    \item H8 atual: proíbe sobreposição entre ofertas de códigos distintos do grupo --- não escolhe uma seção por disciplina.
-    \item No piloto, com complemento web, \textbf{22 dos 32 grupos} têm trajetória; dez ficam inconclusivos. Isso não comprova trajetórias para a instância oficial nem vagas suficientes.
-    \item Decisão de modelagem a confirmar com o orientador: contar conflito de ofertas $\times$ exigir trajetória viável.
-  \end{itemize}
+% ============================================================================
+% SLIDE 14 --- TRANSPARÊNCIA METODOLÓGICA E LIMITAÇÕES
+% ============================================================================
+\section{Síntese}
+\begin{frame}{Transparência metodológica e limitações assumidas}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Rigor, decisões e reprodutibilidade}
+        \small
+        \begin{itemize}
+          \item \textbf{Avaliação transparente}: chave lexicográfica + validação estrutural independente em toda solução.
+          \item \textbf{Separação clara}: dados observados vs.\ hipóteses HP3--HP7 em tabelas de revisão.
+          \item \textbf{Auditoria aberta}: código, protocolos, resultados e política de apoio de IA públicos em \href{https://github.com/bcosta19/TCC}{\texttt{github.com/bcosta19/TCC}} (decisões e autoria do aluno).
+        \end{itemize}
+      \end{block}
+
+    \column{0.48\textwidth}
+      \begin{block}{Limitações e ameaças à validade}
+        \small
+        \begin{itemize}
+          \item \textbf{Dados e H8}: HP3--HP7 aguardam validação; H8 atual conta pares de ofertas e não trajetórias (\textit{Apoio D}).
+          \item \textbf{Sem ablação do \texttt{sa2}}: não atribuímos causalmente o ganho às duas fases.
+          \item \textbf{Busca local rasa e sem \textit{swap}}: limita ILS e VNS; partida ancorada no observado.
+          \item \textbf{\texttt{pyoptframe} 5.1.0}: semente interna não configurável; \textit{BasicILS}/\textit{VNS} nativos fora por \textit{segfault}.
+        \end{itemize}
+      \end{block}
+  \end{columns}
 \end{frame}
 
-\section{Conclusão}
+% ============================================================================
+% SLIDE 15 --- CONCLUSÃO E TRABALHOS FUTUROS
+% ============================================================================
+\begin{frame}{Conclusão e trabalhos futuros}
+  \centering
+  \kpicard{15 $\to$ 4}{Violações fortes}{piso estrutural (10/10 no sa2)}\hspace{0.35cm}%
+  \kpicard{48 $\to$ 28}{Déficit H12}{piso sob HP6--HP7 (10/10)}\hspace{0.35cm}%
+  \kpicard{E3 melhor}{Planejamento conjunto}{favorecido frente a E1 e E2}
 
-\begin{frame}{Conclusão}
-  \begin{itemize}
-    \item Modelo realista e auditável para o timetabling anual do IC/UFF, com pipeline reprodutível de dados.
-    \item A busca reduz o quadro observado de 15 violações fortes ao piso estrutural de 4, e o déficit anual de 48 ao piso de 28.
-    \item \texttt{sa2} atinge ambos os pisos em 10/10 sementes; SA nativo, em 8/10. Sem ablação, não se atribui causalmente a diferença às fases ou à aceitação de pioras.
-    \item \textbf{Limitações}: HP3--HP7 pendentes de validação; semente interna do pyoptframe não configurável. BasicILS e VNS nativos ficaram fora por interrupções; \textbf{ILSLevels participou}.
-    \item \textbf{Futuros}: decisões institucionais nas tabelas de revisão, semântica de H8 por trajetória, avaliação incremental e visualização das grades.
-  \end{itemize}
+  \vspace{0.35cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Síntese das entregas}
+        \small
+        \begin{itemize}
+          \item Modelo anual realista e auditável para o IC/UFF.
+          \item Pipeline reprodutível sobre dados reais de 2026.
+          \item Comparação controlada entre Python e \texttt{pyoptframe} nativo em 3 cenários.
+        \end{itemize}
+      \end{block}
+
+    \column{0.48\textwidth}
+      \begin{block}{Trabalhos futuros}
+        \small
+        \begin{itemize}
+          \item Validação institucional de HP3--HP7 com orientador/chefia.
+          \item Semântica de H8 por trajetória viável considerando vagas.
+          \item \textit{Swaps}/Kempe, ablação do \texttt{sa2}, partida do zero e avaliação incremental.
+          \item Interface visual de inspeção e ajuste das grades.
+        \end{itemize}
+      \end{block}
+  \end{columns}
 \end{frame}
 
-\begin{frame}
-  \centering\Large Obrigado!
+% ============================================================================
+% SLIDE 17 --- ENCERRAMENTO
+% ============================================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \begin{scope}
+      \clip (current page.north west) rectangle (current page.south east);
+      \node[anchor=center, inner sep=0] at (current page.center)
+        {\includegraphics[width=\paperwidth]{ic-predio.jpg}};
+    \end{scope}
+    \fill[uffnavy, opacity=0.84] (current page.north west) rectangle (current page.south east);
+    \fill[uffblue] ([yshift=1.15cm]current page.south west) rectangle ([yshift=1.28cm]current page.south east);
+    \node[anchor=north east] at ([xshift=-0.75cm, yshift=-0.55cm]current page.north east)
+      {\includegraphics[height=1.0cm]{logo-uff-branco.png}};
+  \end{tikzpicture}
+  \centering
+  \vspace{1.95cm}
+  {\Huge\bfseries\color{white}Obrigado!\par}
+  \vspace{0.5cm}
+  {\large\color{ufflight}Bruno Costa dos Passos $\cdot$ IC/UFF\par}
+  \vspace{0.35cm}
+  {\small\color{white}\href{https://github.com/bcosta19/TCC}{\texttt{github.com/bcosta19/TCC}}\par}
+  \vspace{0.35cm}
+  {\small\color{uffborder}Perguntas e arguição da banca\par}
 \end{frame}
 
+% ============================================================================
+% APÊNDICE (PARA PERGUNTAS DA BANCA --- NUMERAÇÃO SEPARADA)
+% ============================================================================
 \appendix
 
-\begin{frame}{Apoio: hipóteses provisórias HP3--HP7}
+\begin{frame}{Apoio A: detalhamento das hipóteses provisórias HP3--HP7}
   \small
-  \begin{tabular}{p{0.25\textwidth}p{0.68\textwidth}}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{p{0.24\textwidth}p{0.70\textwidth}}
     \toprule
-    Capacidade (HP3) & Maior número de vagas observado na sala em 2026; limite inferior da capacidade física \\
-    Laboratório (HP4) & Exigido nos encontros observados em sala com identificador iniciado por L \\
-    Setor e dias (HP5) & Setor da planilha de 2025 quando único; senão, afinidade de assunto entre os 13 setores \\
+    \textbf{Hipótese} & \textbf{Critério adotado (marcado para validação do orientador)} \\
+    \midrule
+    Capacidade (HP3) & Maior número de vagas observado na sala em 2026 (limite inferior físico) \\
+    Laboratório (HP4) & Exigido nos encontros observados em sala com identificador iniciado por \texttt{L} \\
+    Setor e dias (HP5) & Setor da planilha de 2025 quando único; senão, afinidade entre os 13 setores \\
     Habilitação (HP6) & Docente que ministrou a disciplina em 2025 ou 2026 \\
-    Universo de H12 (HP7) & Docentes permanentes do IC, pela página do instituto e pela carga de 2025 \\
+    Universo H12 (HP7) & Docentes permanentes do IC (página do instituto + carga de 2025; 58 docentes) \\
     \bottomrule
   \end{tabular}
-  \vspace{0.8em}
+  \vspace{0.6em}
 
-  Instância tecnicamente pronta $\neq$ dados validados institucionalmente: as hipóteses aguardam a avaliação do orientador.
+  {\footnotesize\color{uffamber}\textbf{Nota:} substituir qualquer hipótese por dados institucionais altera apenas a instância de entrada, preservando formulação, avaliador e algoritmos.}
 \end{frame}
 
-\begin{frame}{Apoio: convergência do nível suave (E3)}
+\begin{frame}{Apoio B: convergência do nível suave em E3 (medianas)}
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-        width=0.68\textwidth, height=4.6cm,
+        width=0.67\textwidth, height=4.7cm,
         xlabel={avaliações}, ylabel={custo suave (mediana)},
         xmin=0, xmax=100000, scaled x ticks=false,
         xtick={0,25000,50000,75000,100000}, xticklabels={0,25 mil,50 mil,75 mil,100 mil},
@@ -227,19 +828,73 @@
         legend style={font=\scriptsize}, legend pos=outer north east,
         grid=both, grid style={gray!15}]
       % dados/processados/experimento_oficial_2026/e3_completo/convergencia_soft_total.tex
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.252602) (15000,2.243006) (20000,2.254858) (25000,2.289880) (30000,2.264948) (35000,2.264726) (40000,2.264726) (45000,2.244378) (50000,2.230139) (55000,2.223443) (60000,2.240524) (65000,2.232053) (70000,2.236160) (75000,2.228586) (80000,2.245224) (85000,2.281589) (90000,2.252325) (95000,2.244388) (100000,2.231700)};
-      \addlegendentry{ILS}
-      \addplot+[mark=none, thick] coordinates {(5000,2.182518) (10000,2.181262) (15000,2.156532) (20000,2.110710) (25000,2.091035) (30000,2.085486) (35000,2.096057) (40000,2.067641) (45000,2.084339) (50000,2.045790) (55000,2.051355) (60000,2.042662) (65000,2.027501) (70000,2.027501) (75000,2.026856) (80000,2.019229) (85000,2.013694) (90000,2.024136) (95000,2.024136) (100000,2.024136)};
-      \addlegendentry{ILSLevels (pyoptframe)}
-      \addplot+[mark=none, thick] coordinates {(5000,3.644414) (10000,3.748059) (15000,3.680358) (20000,3.354558) (25000,3.190801) (30000,3.147521) (35000,3.094621) (40000,2.985329) (45000,2.904328) (50000,2.841641) (55000,2.818356) (60000,2.713470) (65000,2.620829) (70000,2.572203) (75000,2.421844) (80000,2.375654) (85000,2.328718) (90000,2.247621) (95000,2.164061) (100000,2.126370)};
+      % Ponto (0, 2.264) corresponde à partida gulosa comum.
+      \addplot[color=uffgray, thick, dashed] coordinates {(0,2.263534) (5000,2.263534) (10000,2.252602) (15000,2.243006) (20000,2.254858) (25000,2.289880) (30000,2.264948) (35000,2.264726) (40000,2.264726) (45000,2.244378) (50000,2.230139) (55000,2.223443) (60000,2.240524) (65000,2.232053) (70000,2.236160) (75000,2.228586) (80000,2.245224) (85000,2.281589) (90000,2.252325) (95000,2.244388) (100000,2.231700)};
+      \addlegendentry{ILS (Python)}
+      \addplot[color=uffred, thick] coordinates {(0,2.263534) (5000,2.182518) (10000,2.181262) (15000,2.156532) (20000,2.110710) (25000,2.091035) (30000,2.085486) (35000,2.096057) (40000,2.067641) (45000,2.084339) (50000,2.045790) (55000,2.051355) (60000,2.042662) (65000,2.027501) (70000,2.027501) (75000,2.026856) (80000,2.019229)};
+      \addlegendentry{ILSLevels (pyopt.)}
+      \addplot[color=uffamber, very thick] coordinates {(0,2.263534) (5000,3.644414) (10000,3.748059) (15000,3.680358) (20000,3.354558) (25000,3.190801) (30000,3.147521) (35000,3.094621) (40000,2.985329) (45000,2.904328) (50000,2.841641) (55000,2.818356) (60000,2.713470) (65000,2.620829) (70000,2.572203) (75000,2.421844) (80000,2.375654) (85000,2.328718) (90000,2.247621) (95000,2.164061) (100000,2.126370)};
       \addlegendentry{SA lexicográfico (sa2)}
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,3.014661) (15000,2.994573) (20000,2.901323) (25000,2.750791) (30000,2.678995) (35000,2.535889) (40000,2.443448) (45000,2.336366) (50000,2.224185) (55000,2.167176) (60000,1.988699) (65000,1.942785) (70000,1.942785) (75000,1.942785) (80000,1.942785) (85000,1.942785) (90000,1.942785) (95000,1.942785) (100000,1.942785)};
-      \addlegendentry{BasicSA (pyoptframe)}
-      \addplot+[mark=none, thick] coordinates {(5000,2.263534) (10000,2.142047) (15000,2.067577) (20000,2.060165) (25000,2.060951) (30000,2.078303) (35000,2.032287) (40000,2.032287) (45000,2.006593) (50000,1.990001) (55000,1.985784) (60000,1.960887) (65000,1.944918) (70000,1.944469) (75000,1.944469) (80000,1.973006) (85000,1.969379) (90000,1.980700) (95000,1.964129) (100000,1.938843)};
-      \addlegendentry{VNS}
+      \addplot[color=uffnavy, very thick] coordinates {(0,2.263534) (5000,2.263534) (10000,3.014661) (15000,2.994573) (20000,2.901323) (25000,2.750791) (30000,2.678995) (35000,2.535889) (40000,2.443448) (45000,2.336366) (50000,2.224185) (55000,2.167176) (60000,1.988699) (65000,1.942785)};
+      \addlegendentry{BasicSA (pyopt.)}
+      \addplot[color=uffgreen, thick] coordinates {(0,2.263534) (5000,2.263534) (10000,2.142047) (15000,2.067577) (20000,2.060165) (25000,2.060951) (30000,2.078303) (35000,2.032287) (40000,2.032287) (45000,2.006593) (50000,1.990001) (55000,1.985784) (60000,1.960887) (65000,1.944918) (70000,1.944469) (75000,1.944469) (80000,1.973006) (85000,1.969379) (90000,1.980700) (95000,1.964129) (100000,1.938843)};
+      \addlegendentry{VNS (Python)}
     \end{axis}
   \end{tikzpicture}
-  \par{\scriptsize Melhor solução lexicográfica registrada, não mínimo isolado do suave. Nos nativos, prolonga-se o último checkpoint: SA nativo 1{,}943 na curva vs.\ 1{,}898 final; o patamar não comprova estabilização.}
+  \par{\scriptsize Melhor solução lexicográfica registrada (o salto inicial de \texttt{sa2} reflete a Fase 1 melhorando H12 com suave em $T_0$). Curvas nativas encerradas perto de sua mediana de avaliações (BasicSA $\approx$60 mil; ILSLevels $\approx$78 mil).}
+\end{frame}
+
+\begin{frame}{Apoio C: alternativas para o grafo de conflito dinâmico}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{p{0.23\textwidth}p{0.34\textwidth}p{0.36\textwidth}}
+    \toprule
+    \textbf{Abordagem} & \textbf{Ponto forte} & \textbf{Trade-off no problema do IC/UFF} \\
+    \midrule
+    \textbf{MILP} {\scriptsize(Prog.\ Inteira)} & Pode provar otimalidade ou gerar limitantes inferiores & Explosão de variáveis e linearizações (horizonte anual, janelas, descanso e docente livre) \\
+    \textbf{Busca Tabu} & Clássica em CB-CTT; evita ciclos em ótimos locais & Exige memória tabu/aspiração cuidadosa e vizinhanças mais ricas (\textit{swap}/Kempe) \\
+    \textbf{Outras abordagens} {\scriptsize(decomposição, etc.)} & Podem simplificar etapas ou reconstruir blocos acoplados & Fixar docentes antes pode travar a etapa seguinte (efeito análogo a E1/E2) ou exigir reparos caros \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.45cm}
+  \begin{tikzpicture}
+    \node[draw=uffblue, fill=ufflight, rounded corners=5pt, text width=13.2cm, inner sep=6pt, font=\scriptsize] {%
+      \textbf{\color{uffnavy}Recorte deste TCC:} avaliar \textbf{meta-heurísticas de trajetória integradas} (SA, ILS e VNS) sobre a mesma representação anual, comparando referências em Python e o motor nativo \texttt{pyoptframe}.
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Apoio D: achado de modelagem --- H8 atual vs.\ trajetória viável}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        turma/.style={rounded corners=4pt, draw=uffnavy, fill=white, minimum width=2.45cm, minimum height=0.68cm, font=\scriptsize\bfseries, align=center},
+        box/.style={rounded corners=5pt, inner sep=5pt}
+      ]
+        \node[turma] (x1) at (-1.55, 2.2) {Disc.\ X --- X1\\{\scriptsize\normalfont Seg 09--11h}};
+        \node[turma, draw=uffgreen, fill=uffgreenbg] (x2) at (-1.55, 1.0) {Disc.\ X --- X2\\{\scriptsize\normalfont Ter 14--16h}};
+        \node[turma] (y1) at (1.75, 2.2) {Disc.\ Y --- Y1\\{\scriptsize\normalfont Seg 09--11h}};
+
+        \draw[<->, >=Stealth, thick, uffred] (x1) -- node[above, font=\scriptsize\bfseries\color{uffred}]{choque} (y1);
+        \draw[<->, >=Stealth, thick, uffgreen] (x2.east) -- node[below right, font=\scriptsize\bfseries\color{uffgreen}, xshift=-2pt]{livre} (y1.south west);
+
+        \node[box, draw=uffred, fill=uffredbg, text width=5.9cm, font=\scriptsize, align=left] at (0.1, -0.3)
+          {\textbf{\color{uffred}H8 atual (pares de ofertas):} conta \textbf{1 conflito} em X1 $\times$ Y1, mesmo havendo X2 livre.};
+        \node[box, draw=uffgreen, fill=uffgreenbg, text width=5.9cm, font=\scriptsize, align=left] at (0.1, -1.4)
+          {\textbf{\color{uffgreen}Trajetória viável:} verifica se existe \textbf{1 escolha} por disciplina sem choque (X2 + Y1).};
+      \end{tikzpicture}
+
+    \column{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Instância 2026}: observado tinha 12 conflitos em SI; a busca reduz ao piso de \textbf{4} (espelho fixo \texttt{TCC00332 $\times$ TCC00354}).
+        \item \textbf{Diagnóstico no piloto} (32 grupos = 16 $\times$ 2 semestres, com complemento web): \textbf{22/32} com trajetória; \textbf{10 inconclusivos} por obrigatórias ausentes.
+        \item \textbf{Limitação}: não comprova trajetórias na instância oficial nem \textbf{vagas suficientes}.
+        \item \textbf{Decisão aberta}: confirmar semântica institucional com o orientador.
+      \end{itemize}
+  \end{columns}
 \end{frame}
 
 \end{document}

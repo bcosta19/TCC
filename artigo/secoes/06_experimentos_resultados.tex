@@ -44,6 +44,15 @@ A Tabela~\ref{tab:e3} resume as cinquenta execuções do cenário E3, em que as 
   \end{tabular}
 \end{table}
 
+A Figura~\ref{fig:antes_depois} sintetiza visualmente o ganho obtido no cenário conjunto em relação ao horário observado de 2026 e à partida gulosa, destacando a eliminação dos conflitos de sala (H1), a redução dos conflitos curriculares em SI (H8) e do déficit de carga anual (H12) até os respectivos pisos estruturais e a queda de 36{,}7\% no custo suave normalizado.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figuras/antes_depois_e3.pdf}
+  \caption{Comparação entre o horário observado de 2026, a partida gulosa e a mediana do \texttt{sa\_pyoptframe} no cenário E3, sob os critérios formalizados do modelo. Fonte: elaborada pelo autor (2026).}
+  \label{fig:antes_depois}
+\end{figure}
+
 Os pisos estruturais são 4 violações fortes e déficit 28. O \texttt{sa2} atinge os dois pisos em todas as sementes, e o \texttt{sa\_pyoptframe} repete o feito no nível hard, com déficit 28 em oito das dez execuções --- com cerca de 60 mil avaliações na mediana, 40\% a menos que o orçamento de referência e duração próxima à mediana do \texttt{sa2}. Na comparação pareada por semente contra o \texttt{sa2}, o \texttt{sa\_pyoptframe} apresenta menor custo suave ($p=0{,}010$, Wilcoxon exato), e o mesmo ocorre com o \texttt{vns} ($p=0{,}004$); já \texttt{ils} ($p=0{,}002$), \texttt{vns} ($p=0{,}004$) e \texttt{ils\_pyoptframe} ($p=0{,}002$) ficam atrás no déficit de carga anual, e o \texttt{ils} também no suave ($p=0{,}014$). Pela chave completa, o \texttt{sa2} vence ILS, VNS e ILSLevels nas dez sementes e vence o SA nativo em quatro, perdendo nas outras seis. Portanto, os testes isolados do suave não equivalem a vitórias lexicográficas.
 
 Duas leituras emergem do cenário. A primeira é a regularidade dos métodos de recozimento: \texttt{sa2} e \texttt{sa\_pyoptframe} são os únicos a atingir o piso do déficit de carga anual com consistência, o que sugere investigar a contribuição da aceitação de pioras para redistribuir obrigatórias entre os docentes. A segunda é que o \texttt{sa2}, com seu esquema de duas fases, atinge o piso de déficit nas dez execuções, enquanto o \texttt{sa\_pyoptframe} fica acima dele em duas. Como os métodos diferem em outros aspectos, essa comparação não isola o efeito das fases ou da aceitação de pioras.
